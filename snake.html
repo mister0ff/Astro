@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Snake.io</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Roboto+Mono:wght@400;500;700&display=swap');
@@ -29,6 +29,7 @@
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 html, body {
@@ -44,6 +45,7 @@ html, body {
 }
 
 button, input { font: inherit; color: inherit; }
+input { user-select: text; -webkit-user-select: text; }
 button { cursor: pointer; }
 
 #gameCanvas {
@@ -53,6 +55,7 @@ button { cursor: pointer; }
   height: 100%;
   display: block;
   background: #17181a;
+  z-index: 1;
 }
 
 .hud-top {
@@ -60,12 +63,19 @@ button { cursor: pointer; }
   top: 12px;
   left: 12px;
   right: 12px;
-  display: flex;
+  display: none;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
   pointer-events: none;
   z-index: 15;
+}
+.hud-top.on { display: flex; }
+
+.hud-left-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .hud-pill {
@@ -77,6 +87,30 @@ button { cursor: pointer; }
   font-weight: 700;
   pointer-events: auto;
 }
+
+.rank-box {
+  background: rgba(40, 42, 44, 0.88);
+  border: 2px solid var(--border);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.08);
+  padding: 7px 10px;
+  min-width: 146px;
+  font-size: 10px;
+  line-height: 1.45;
+}
+.rank-title {
+  font-weight: 700;
+  font-size: 10px;
+  color: #ffe27a;
+  margin-bottom: 4px;
+  letter-spacing: 0.4px;
+}
+.rank-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--text);
+}
+.rank-row.me { color: #9cf07c; font-weight: 700; }
 
 .btn {
   height: 36px;
@@ -91,23 +125,39 @@ button { cursor: pointer; }
   transition: background .1s, transform .06s;
   white-space: nowrap;
 }
+.btn:disabled { opacity: .55; cursor: default; }
 .btn-green { background: var(--green); color: #fff; }
-.btn-green:hover { background: var(--green-hover); }
-.btn-green:active { background: var(--green-dark); transform: translateY(1px); }
+.btn-green:hover:not(:disabled) { background: var(--green-hover); }
+.btn-green:active:not(:disabled) { background: var(--green-dark); transform: translateY(1px); }
 
 .btn-gray {
   background: var(--btn-gray);
   color: var(--dark-text);
   box-shadow: inset 0 0 0 2px rgba(255,255,255,.55);
 }
-.btn-gray:hover { background: var(--btn-gray-hover); }
-.btn-gray:active { background: var(--btn-gray-pressed); transform: translateY(1px); }
+.btn-gray:hover:not(:disabled) { background: var(--btn-gray-hover); }
+.btn-gray:active:not(:disabled) { background: var(--btn-gray-pressed); transform: translateY(1px); }
 
 .btn-sm {
   height: 32px;
   padding: 0 10px;
   font-size: 11px;
 }
+
+.gear-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  font-size: 17px;
+  background: var(--panel);
+  color: var(--text);
+  border: 2px solid var(--border);
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.18);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.gear-btn:hover { background: var(--panel-dark); border-color: var(--focus); }
 
 .joy-zone {
   position: fixed;
@@ -121,7 +171,9 @@ button { cursor: pointer; }
   box-shadow: inset 0 0 0 2px rgba(255,255,255,.15);
   z-index: 14;
   pointer-events: auto;
+  display: none;
 }
+.joy-zone.on { display: block; }
 
 .joy-knob {
   width: 48px;
@@ -145,13 +197,13 @@ button { cursor: pointer; }
   align-items: center;
   justify-content: center;
   padding: 14px;
-  background: rgba(18, 19, 20, 0.68);
+  background: rgba(18, 19, 20, 0.72);
 }
 #menuOverlay.hidden { display: none; }
 
 .ds-panel {
   width: 100%;
-  max-width: 520px;
+  max-width: 540px;
   max-height: 90vh;
   overflow-y: auto;
   background: var(--bg);
@@ -164,10 +216,9 @@ button { cursor: pointer; }
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 14px 16px;
+  padding: 12px 16px;
   background: #232527;
   border-bottom: 3px solid var(--border);
-  flex-wrap: wrap;
 }
 
 .ds-title {
@@ -176,32 +227,12 @@ button { cursor: pointer; }
   font-size: 16px;
 }
 
-.tab-group {
-  display: flex;
-  gap: 6px;
-}
-
-.chip-btn {
-  border: 2px solid var(--border);
-  background: var(--panel);
-  padding: 7px 11px;
-  font-size: 11px;
-  font-weight: 700;
-}
-.chip-btn.active {
-  background: var(--green);
-  box-shadow: inset 0 0 0 2px rgba(255,255,255,.35);
-}
-
 .ds-body {
-  padding: 16px;
+  padding: 14px 16px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 11px;
 }
-
-.tab-pane { display: none; }
-.tab-pane.active { display: flex; flex-direction: column; gap: 12px; }
 
 .input-card {
   background: var(--panel);
@@ -223,6 +254,118 @@ button { cursor: pointer; }
   font-size: 12px;
 }
 
+.custom-box {
+  background: var(--panel);
+  border: 2px solid var(--border);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.custom-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.level-pill {
+  background: #141517;
+  border: 2px solid var(--border);
+  color: #9cf07c;
+  padding: 3px 8px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.custom-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+#skinPreviewCanvas {
+  width: 112px;
+  height: 54px;
+  background: var(--panel-dark);
+  border: 2px solid var(--border);
+  flex-shrink: 0;
+}
+
+.skin-meta {
+  flex: 1;
+  min-width: 0;
+}
+.skin-meta-name {
+  font-size: 12px;
+  font-weight: 700;
+}
+.skin-meta-req {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.skin-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.skin-btn {
+  background: var(--panel-dark);
+  border: 2px solid var(--border);
+  padding: 7px 8px;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.skin-btn.active {
+  background: var(--green);
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.32);
+}
+.skin-btn.locked {
+  opacity: 0.62;
+}
+
+.skin-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.skin-left span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.skin-dot {
+  width: 13px;
+  height: 13px;
+  border: 1.5px solid var(--border);
+  flex-shrink: 0;
+}
+
+.skin-lvl {
+  font-size: 9px;
+  padding: 2px 5px;
+  background: #141517;
+  border: 1px solid var(--border);
+  color: #ffd23f;
+  flex-shrink: 0;
+}
+.skin-btn.active .skin-lvl {
+  color: #ffffff;
+}
+
 .room-box {
   background: var(--panel-dark);
   border: 2px solid var(--border);
@@ -237,15 +380,58 @@ button { cursor: pointer; }
   flex-wrap: wrap;
 }
 .room-code-badge {
-  padding: 7px 10px;
+  padding: 6px 10px;
   background: #141517;
   border: 2px solid var(--border);
   color: #9cf07c;
   font-weight: 700;
-  font-size: 12px;
+  font-size: 11px;
   letter-spacing: 1px;
   display: none;
 }
+.room-code-badge.on { display: block; }
+
+.plist-box {
+  background: #141517;
+  border: 2px solid var(--border);
+  padding: 7px 10px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--muted);
+  display: none;
+}
+.plist-box.on { display: block; }
+
+.err-box {
+  background: #3a1414;
+  border: 2px solid #c93838;
+  padding: 8px 10px;
+  font-size: 11px;
+  color: #ffb3b3;
+  display: none;
+}
+
+.ds-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: #232527;
+  border-top: 3px solid var(--border);
+}
+
+#settingsModal {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  background: rgba(12, 13, 15, 0.78);
+}
+#settingsModal.on { display: flex; }
 
 .labeled-slider {
   background: var(--panel);
@@ -327,14 +513,18 @@ button { cursor: pointer; }
 .sq-check.checked .sq-box { background: var(--green); }
 .sq-label { font-size: 10px; color: var(--muted); }
 
-.ds-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 16px;
-  background: #232527;
-  border-top: 3px solid var(--border);
+#netmsg {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 56px;
+  text-align: center;
+  z-index: 40;
+  pointer-events: none;
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffe27a;
+  text-shadow: 0 2px 4px #000;
 }
 </style>
 </head>
@@ -342,8 +532,14 @@ button { cursor: pointer; }
 
 <canvas id="gameCanvas"></canvas>
 
-<div class="hud-top">
-  <div class="hud-pill">TAM: <span id="hudSize">10</span></div>
+<div class="hud-top" id="hudTop">
+  <div class="hud-left-col">
+    <div class="hud-pill">TAM: <span id="hudSize">10</span> · LV.<span id="hudLevel">1</span></div>
+    <div class="rank-box" id="rankBox">
+      <div class="rank-title">TOP COBRAS</div>
+      <div id="rankList"></div>
+    </div>
+  </div>
   <div style="display:flex;gap:6px;pointer-events:auto;">
     <button class="btn btn-gray btn-sm" id="btnOpenMenu" type="button">MENU</button>
     <button class="btn btn-green btn-sm" id="btnQuickRestart" type="button">REINICIAR</button>
@@ -354,85 +550,57 @@ button { cursor: pointer; }
   <div class="joy-knob" id="joyKnob"></div>
 </div>
 
+<div id="netmsg"></div>
+
 <div id="menuOverlay">
   <div class="ds-panel">
     <div class="ds-topbar">
       <h1 class="ds-title">SNAKE.IO</h1>
-      <div class="tab-group">
-        <button class="chip-btn active" data-tab="pane-partida" type="button">PARTIDA</button>
-        <button class="chip-btn" data-tab="pane-controles" type="button">AJUSTAR CONTROLES</button>
-      </div>
+      <button class="gear-btn" id="btnOpenSettings" type="button" title="Configurações">⚙</button>
     </div>
 
     <div class="ds-body">
-      <div class="tab-pane active" id="pane-partida">
-        <div class="input-card">
-          <label for="nickInput">Nome</label>
-          <input id="nickInput" type="text" maxlength="14" value="MisterCat0ff">
+      <div class="input-card">
+        <label for="nickInput">Nome da Cobra</label>
+        <input id="nickInput" type="text" maxlength="14" value="MisterCat0ff">
+      </div>
+
+      <div class="custom-box">
+        <div class="custom-head">
+          <span>Personalizar Cobra</span>
+          <span class="level-pill" id="menuLevelBadge">LEVEL 1</span>
         </div>
 
-        <div class="room-box">
-          <div class="title-txt">Multiplayer com Bot (Sala)</div>
-          <div class="room-row">
-            <button class="btn btn-gray btn-sm" id="btnCreateRoom" type="button">CRIAR SALA</button>
-            <input id="roomInput" type="text" maxlength="14" placeholder="CÓDIGO" style="flex:1;min-width:90px;height:32px;background:var(--panel);border:2px solid var(--border);padding:0 8px;font-size:11px;text-transform:uppercase;">
-            <button class="btn btn-green btn-sm" id="btnJoinRoom" type="button">ENTRAR</button>
+        <div class="custom-top">
+          <canvas id="skinPreviewCanvas" width="112" height="54"></canvas>
+          <div class="skin-meta">
+            <div class="skin-meta-name" id="skinSelectedName">Esmeralda</div>
+            <div class="skin-meta-req" id="skinSelectedReq">Liberada no Level 1</div>
           </div>
-          <div class="room-code-badge" id="roomBadge"></div>
-          <div id="roomMsg" style="font-size:11px;color:var(--muted);">Modo atual: Partida com Bot</div>
         </div>
 
+        <div class="skin-grid" id="skinGrid"></div>
+      </div>
+
+      <div class="room-box">
+        <div class="title-txt">Sala Fixa Sempre Ativa (Auto-Host)</div>
         <div class="room-row">
-          <button class="btn btn-green" style="flex:1;" id="btnPlayBot" type="button">PARTIDA COM BOT</button>
-          <button class="btn btn-gray" style="flex:1;" id="btnPlayMultiBot" type="button">MULTIPLAYER COM BOT</button>
+          <button class="btn btn-green btn-sm" id="btnAlwaysRoom" type="button">ENTRAR NA SALA ATIVA</button>
+          <button class="btn btn-gray btn-sm" id="btnCreateRoom" type="button">NOVA SALA</button>
+          <input id="roomInput" type="text" maxlength="8" placeholder="CÓDIGO" value="STARCAT" style="width:94px;height:32px;background:var(--panel);border:2px solid var(--border);padding:0 8px;font-size:11px;text-transform:uppercase;">
+          <button class="btn btn-gray btn-sm" id="btnJoinRoom" type="button">ENTRAR</button>
         </div>
+        <div class="room-code-badge" id="roomBadge"></div>
+        <div class="plist-box" id="plistBox"></div>
+        <div id="roomMsg" style="font-size:11px;color:var(--muted);">Sala STARCAT sempre disponível: quem entra sem host vira o hospedeiro.</div>
       </div>
 
-      <div class="tab-pane" id="pane-controles">
-        <div class="labeled-slider">
-          <div class="labeled-slider-top">
-            <span>Sensibilidade</span>
-            <span id="sensVal">6</span>
-          </div>
-          <div class="slider-track-area" id="sensSlider" data-min="2" data-max="10" data-val="6">
-            <div class="slider-base"></div>
-            <div class="slider-thumb"></div>
-          </div>
-        </div>
-
-        <div class="labeled-slider">
-          <div class="labeled-slider-top">
-            <span>Tamanho do Joystick</span>
-            <span id="joyVal">124px</span>
-          </div>
-          <div class="slider-track-area" id="joySlider" data-min="92" data-max="164" data-val="124">
-            <div class="slider-base"></div>
-            <div class="slider-thumb"></div>
-          </div>
-        </div>
-
-        <div class="data-card">
-          <div>
-            <div class="title-txt">Boost no Lado Oposto ao Joystick</div>
-            <div class="desc-txt">Tocar no lado oposto acelera e deixa orbes para trás</div>
-          </div>
-          <label class="sq-check checked" id="chkOppositeBoost">
-            <span class="sq-box">✓</span>
-            <span class="sq-label">Ativo</span>
-          </label>
-        </div>
-
-        <div class="data-card">
-          <div>
-            <div class="title-txt">Joystick na Esquerda</div>
-            <div class="desc-txt">Se desligado, joystick vai para a direita</div>
-          </div>
-          <label class="sq-check checked" id="chkJoyLeft">
-            <span class="sq-box">✓</span>
-            <span class="sq-label">Esq</span>
-          </label>
-        </div>
+      <div class="room-row">
+        <button class="btn btn-green" style="flex:1;" id="btnPlayBot" type="button">PARTIDA COM BOT</button>
+        <button class="btn btn-gray" style="flex:1;" id="btnPlayMultiBot" type="button">MULTIPLAYER COM BOT</button>
       </div>
+
+      <div class="err-box" id="errBox"></div>
     </div>
 
     <div class="ds-footer">
@@ -442,35 +610,177 @@ button { cursor: pointer; }
   </div>
 </div>
 
+<div id="settingsModal">
+  <div class="ds-panel">
+    <div class="ds-topbar">
+      <span class="title-txt" style="font-size:13px;">CONFIGURAÇÕES</span>
+      <button class="btn btn-gray btn-sm" id="btnCloseSettings" type="button">VOLTAR</button>
+    </div>
+
+    <div class="ds-body">
+      <div class="labeled-slider">
+        <div class="labeled-slider-top">
+          <span>Sensibilidade</span>
+          <span id="sensVal">6</span>
+        </div>
+        <div class="slider-track-area" id="sensSlider" data-min="2" data-max="10" data-val="6">
+          <div class="slider-base"></div>
+          <div class="slider-thumb"></div>
+        </div>
+      </div>
+
+      <div class="labeled-slider">
+        <div class="labeled-slider-top">
+          <span>Tamanho do Joystick</span>
+          <span id="joyVal">124px</span>
+        </div>
+        <div class="slider-track-area" id="joySlider" data-min="92" data-max="164" data-val="124">
+          <div class="slider-base"></div>
+          <div class="slider-thumb"></div>
+        </div>
+      </div>
+
+      <div class="data-card">
+        <div>
+          <div class="title-txt">Boost no Lado Oposto ao Joystick</div>
+          <div class="desc-txt">Tocar no lado oposto acelera e solta orbes para trás</div>
+        </div>
+        <label class="sq-check checked" id="chkOppositeBoost">
+          <span class="sq-box">✓</span>
+          <span class="sq-label">Ativo</span>
+        </label>
+      </div>
+
+      <div class="data-card">
+        <div>
+          <div class="title-txt">Joystick na Esquerda</div>
+          <div class="desc-txt">Se desligado, joystick vai para a direita</div>
+        </div>
+        <label class="sq-check checked" id="chkJoyLeft">
+          <span class="sq-box">✓</span>
+          <span class="sq-label">Esq</span>
+        </label>
+      </div>
+
+      <div class="data-card">
+        <div>
+          <div class="title-txt">Som de Comer</div>
+          <div class="desc-txt">Efeito sonoro de mordida em volume suave sem travar</div>
+        </div>
+        <label class="sq-check checked" id="chkSound">
+          <span class="sq-box">✓</span>
+          <span class="sq-label">Ativo</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="ds-footer">
+      <span style="font-size:10px;color:var(--muted);">Boost: toque no lado oposto ao joystick</span>
+      <button class="btn btn-green btn-sm" id="btnSaveSettings" type="button">OK</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 (() => {
-  const canvas = document.getElementById('gameCanvas');
-  const ctx = canvas.getContext('2d');
-  const joyZone = document.getElementById('joyZone');
-  const joyKnob = document.getElementById('joyKnob');
+  "use strict";
 
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  const canvas = $('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const joyZone = $('joyZone');
+  const joyKnob = $('joyKnob');
+  const previewCanvas = $('skinPreviewCanvas');
+  const previewCtx = previewCanvas.getContext('2d');
+
+  // Skins incluindo Skin de Olho ("eye") e skins temáticas
   const SKINS = [
-    { main: '#52a631', dark: '#2c6718', stripe: '#8ce06c', face: 'happy' },
-    { main: '#2773d8', dark: '#164587', stripe: '#7ab3ff', face: 'fierce' },
-    { main: '#c93838', dark: '#7c1c1c', stripe: '#ff8585', face: 'grin' },
-    { main: '#d98a1c', dark: '#875108', stripe: '#ffd175', face: 'wide' },
-    { main: '#7d46c9', dark: '#48227d', stripe: '#be99ff', face: 'fierce' },
-    { main: '#cfd1d3', dark: '#7d8085', stripe: '#ffffff', face: 'grin' }
+    { id: 'emerald', name: 'Esmeralda',       reqLevel: 1, main: '#52a631', dark: '#2c6718', stripe: '#8ce06c', glow: '#7cff57', face: 'happy',  pattern: 'stripe' },
+    { id: 'eye',     name: 'Olho Vigilante',  reqLevel: 1, main: '#24272b', dark: '#111315', stripe: '#e63946', glow: '#ff6b6b', face: 'fierce', pattern: 'eyes' },
+    { id: 'cobalt',  name: 'Cobalto',         reqLevel: 2, main: '#2773d8', dark: '#164587', stripe: '#7ab3ff', glow: '#4da3ff', face: 'fierce', pattern: 'stripe' },
+    { id: 'magma',   name: 'Inferno',         reqLevel: 3, main: '#ff4d1a', dark: '#8f1907', stripe: '#ffd04d', glow: '#ff6a1a', face: 'fierce', pattern: 'core' },
+    { id: 'cyber',   name: 'Neon Volt',       reqLevel: 4, main: '#10d9c4', dark: '#0b5c69', stripe: '#b8fff6', glow: '#29fff0', face: 'grin',   pattern: 'core' },
+    { id: 'shadow',  name: 'Sombra Abissal',  reqLevel: 5, main: '#49248a', dark: '#1c0c3b', stripe: '#d46bff', glow: '#b24cff', face: 'fierce', pattern: 'ring' },
+    { id: 'dragon',  name: 'Imperador Ouro',  reqLevel: 7, main: '#f5b814', dark: '#7a4906', stripe: '#fff1a8', glow: '#ffe14d', face: 'grin',   pattern: 'dragon' }
   ];
 
   const BOT_NAMES = ['ViperX', 'Nyx', 'Kuro', 'Byte', 'Echo', 'Nova', 'Blitz', 'Zed', 'Sora', 'Rex'];
   const BOT_COUNT = 10;
   const ARENA_RADIUS = 1800;
   const ORB_COUNT = 260;
+  const ALWAYS_ROOM_CODE = 'STARCAT';
+
+  /* ================= ÁUDIO SEGURO SEM BUGAR ================= */
+  const MUNCH_URL = 'https://cdn.discordapp.com/attachments/1462160007893356677/1579916743516885162/munch-sound-effect.mp3?ex=6b1993a1&is=6b184221&hm=bb39813f6b83a1aec49b6ef40ece6742af56ed8f723f23016493b7230c71fb82&';
+  const AUDIO_POOL_SIZE = 3;
+  const audioPool = [];
+  let audioReady = false;
+  let poolCursor = 0;
+  let lastMunchAt = 0;
+
+  function initAudioPool() {
+    if (audioReady) return;
+    audioReady = true;
+    for (let i = 0; i < AUDIO_POOL_SIZE; i++) {
+      const a = new Audio();
+      a.preload = 'auto';
+      a.volume = 0.2;
+      a.src = MUNCH_URL;
+      a.addEventListener('error', () => { a.dataset.broken = '1'; }, { once: true });
+      audioPool.push(a);
+    }
+  }
+
+  function playMunchSoft() {
+    if (!cfg.sound) return;
+    const now = performance.now();
+    if (now - lastMunchAt < 135) return;
+    lastMunchAt = now;
+    initAudioPool();
+    for (let i = 0; i < audioPool.length; i++) {
+      const idx = (poolCursor + i) % audioPool.length;
+      const a = audioPool[idx];
+      if (a.dataset.broken === '1') continue;
+      if (a.paused || a.ended) {
+        poolCursor = (idx + 1) % audioPool.length;
+        try {
+          a.currentTime = 0;
+          a.volume = 0.2;
+          const p = a.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } catch (_) {}
+        return;
+      }
+    }
+  }
+
+  // Level cresce devagar: +1 level a cada 45 pontos de tamanho acima de 10
+  let savedLevel = 1;
+  try { savedLevel = Math.max(1, Number(localStorage.getItem('snakeio_level') || 1)); } catch (_) {}
 
   const cfg = {
     nick: 'MisterCat0ff',
-    mode: 'bot', // 'bot' | 'multi'
+    skinId: 'eye',
+    playerLevel: savedLevel,
     sens: 6,
     joySize: 124,
     oppositeBoost: true,
-    joyLeft: true
+    joyLeft: true,
+    sound: true
   };
+
+  function getSkinById(id) {
+    return SKINS.find(s => s.id === id) || SKINS[0];
+  }
+
+  function levelFromLength(len) {
+    return Math.max(cfg.playerLevel, 1 + Math.floor(Math.max(0, len - 10) / 45));
+  }
 
   let viewW = window.innerWidth;
   let viewH = window.innerHeight;
@@ -487,57 +797,47 @@ button { cursor: pointer; }
   window.addEventListener('resize', resize);
   resize();
 
-  // Multiplayer local via BroadcastChannel
-  const net = {
-    ch: null,
-    room: '',
-    id: 'p_' + Math.random().toString(36).slice(2, 7),
-    remotes: new Map(),
-    lastSend: 0
-  };
+  /* ================= ESTADO DO JOGO & SPAWN SEGURO ================= */
+  const PID = Math.random().toString(36).slice(2, 10);
+  const myNick = () => (($('nickInput').value || 'MisterCat0ff').trim() || 'MisterCat0ff').slice(0, 14);
 
-  function connectRoom(code) {
-    if (net.ch) { net.ch.close(); net.ch = null; }
-    net.remotes.clear();
-    const clean = (code || '').trim().toUpperCase();
-    if (!clean) return;
-    net.room = clean;
-    document.getElementById('roomBadge').style.display = 'block';
-    document.getElementById('roomBadge').textContent = 'SALA: ' + clean;
-    document.getElementById('roomMsg').textContent = 'Multiplayer com Bot na sala ' + clean;
-    if ('BroadcastChannel' in window) {
-      net.ch = new BroadcastChannel('snake_ds_room_' + clean);
-      net.ch.onmessage = (ev) => {
-        const d = ev.data;
-        if (!d || d.sender === net.id) return;
-        if (d.type === 'state') {
-          net.remotes.set(d.sender, { ...d, seen: performance.now() });
-        } else if (d.type === 'orb') {
-          orbs.push(d.orb);
+  function findSafeSpawn(existingList, minDist = 260, coneLookAhead = 340) {
+    for (let attempt = 0; attempt < 45; attempt++) {
+      const r = Math.sqrt(Math.random()) * (ARENA_RADIUS - 260);
+      const th = Math.random() * Math.PI * 2;
+      const px = Math.cos(th) * r;
+      const py = Math.sin(th) * r;
+
+      let safe = true;
+      for (const s of existingList) {
+        if (!s || !s.alive || !s.segments || !s.segments.length) continue;
+        const head = s.segments[0];
+        const dx = px - head.x;
+        const dy = py - head.y;
+        const dist = Math.hypot(dx, dy);
+
+        // Evita nascer perto de qualquer cobra
+        if (dist < minDist) { safe = false; break; }
+
+        // Evita nascer na frente / direção de avanço de outra cobra
+        if (dist < coneLookAhead) {
+          const angToSpawn = Math.atan2(dy, dx);
+          let diff = angToSpawn - (s.angle || 0);
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          if (Math.abs(diff) < 0.72) { safe = false; break; }
         }
-      };
+      }
+      if (safe) return { x: px, y: py };
     }
-  }
-
-  let snakes = [];
-  let orbs = [];
-  let isPaused = true;
-  let boostAcc = 0;
-
-  // Controles isolados por pointerId: Joystick + boost no lado oposto ao joystick
-  const joy = { pid: null, x: 0, y: 0, active: false };
-  const oppositePointers = new Set();
-  const keys = { up: false, down: false, left: false, right: false, boost: false };
-
-  function randomArenaPos(margin = 160) {
-    const r = Math.sqrt(Math.random()) * (ARENA_RADIUS - margin);
+    const r = Math.sqrt(Math.random()) * (ARENA_RADIUS - 240);
     const th = Math.random() * Math.PI * 2;
     return { x: Math.cos(th) * r, y: Math.sin(th) * r };
   }
 
-  function makeSnake({ id, name, skin, isPlayer = false, pos = null, len = 10 }) {
-    const p = pos || randomArenaPos(240);
-    const angle = Math.random() * Math.PI * 2;
+  function makeSnake({ id, name, skin, isPlayer = false, pos = null, len = 10, existingList = [] }) {
+    const p = pos || findSafeSpawn(existingList);
+    const angle = Math.atan2(-p.y, -p.x) + rnd(-0.6, 0.6);
     const segments = [];
     for (let i = 0; i < len; i++) {
       segments.push({
@@ -546,61 +846,92 @@ button { cursor: pointer; }
       });
     }
     return {
-      id, name, skin, isPlayer, alive: true,
-      angle, targetAngle: angle, length: len,
-      segments, boosting: false, aiTimer: Math.random() * 1.2
+      id, name, skin, isPlayer,
+      alive: true,
+      angle,
+      targetAngle: angle,
+      length: len,
+      segments,
+      boosting: false,
+      boostAcc: 0,
+      aiTimer: Math.random() * 1.2,
+      tp: 1
     };
   }
 
-  function spawnOrb(x = null, y = null, val = 1, color = null, share = false) {
+  function makeOrb(x = null, y = null, val = 1, color = null) {
     let px = x, py = y;
     if (px === null || py === null) {
-      const p = randomArenaPos(80);
-      px = p.x; py = p.y;
+      const r = Math.sqrt(Math.random()) * (ARENA_RADIUS - 80);
+      const th = Math.random() * Math.PI * 2;
+      px = Math.cos(th) * r;
+      py = Math.sin(th) * r;
     }
     const palette = ['#52a631', '#2773d8', '#d98a1c', '#c93838', '#7d46c9', '#38b6b6'];
-    const orb = {
+    return {
+      id: 'o_' + Math.random().toString(36).slice(2, 8),
       x: px, y: py,
       value: val,
       radius: val > 1 ? 7 : 5,
       color: color || palette[Math.floor(Math.random() * palette.length)],
       pulse: Math.random() * Math.PI * 2
     };
-    orbs.push(orb);
-    if (share && net.ch && net.room) {
-      try { net.ch.postMessage({ type: 'orb', sender: net.id, orb }); } catch (_) {}
-    }
   }
 
-  function buildArena() {
-    snakes = [];
-    orbs = [];
-    boostAcc = 0;
+  let S = {
+    active: false,
+    snakes: {},
+    orbs: [],
+    time: 0,
+    evn: 0
+  };
+
+  function buildWorld() {
+    const snakes = {};
+    const orbs = [];
+    const placed = [];
     for (let i = 0; i < ORB_COUNT; i++) {
-      spawnOrb(null, null, Math.random() < 0.12 ? 3 : 1);
+      orbs.push(makeOrb(null, null, Math.random() < 0.12 ? 3 : 1));
     }
 
-    snakes.push(makeSnake({
-      id: 'player',
-      name: cfg.nick,
-      skin: SKINS[0],
-      isPlayer: true,
-      len: 10
-    }));
+    const chosenSkin = getSkinById(cfg.skinId);
+    const humans = Object.values(S.snakes).filter(s => s.isPlayer);
+    if (!humans.length) {
+      humans.push({ id: PID, name: myNick(), tp: 0 });
+    }
+
+    humans.forEach((h, idx) => {
+      const sp = findSafeSpawn(placed);
+      const fresh = makeSnake({
+        id: h.id,
+        name: h.id === PID ? myNick() : h.name,
+        skin: h.id === PID ? chosenSkin : (h.skin || SKINS[idx % SKINS.length]),
+        isPlayer: true,
+        pos: sp,
+        len: 10,
+        existingList: placed
+      });
+      fresh.tp = (h.tp || 0) + 1;
+      snakes[fresh.id] = fresh;
+      placed.push(fresh);
+    });
 
     for (let i = 0; i < BOT_COUNT; i++) {
-      snakes.push(makeSnake({
-        id: 'bot_' + i,
+      const sp = findSafeSpawn(placed);
+      const bot = makeSnake({
+        id: 'bot_' + i + '_' + Math.random().toString(36).slice(2, 5),
         name: BOT_NAMES[i % BOT_NAMES.length],
         skin: SKINS[(i + 1) % SKINS.length],
         isPlayer: false,
-        len: 10 + Math.floor(Math.random() * 16)
-      }));
+        pos: sp,
+        len: 10 + Math.floor(Math.random() * 14),
+        existingList: placed
+      });
+      snakes[bot.id] = bot;
+      placed.push(bot);
     }
-  }
 
-  function getPlayer() {
-    return snakes.find(s => s.isPlayer && s.alive) || null;
+    S = { active: true, snakes, orbs, time: 0, evn: ++S.evn };
   }
 
   function normA(a) {
@@ -609,51 +940,36 @@ button { cursor: pointer; }
     return a;
   }
 
-  function killPlayer(msg) {
-    const p = getPlayer();
-    if (p) {
-      for (let i = 0; i < p.segments.length; i += 2) {
-        spawnOrb(p.segments[i].x, p.segments[i].y, 1, p.skin.stripe, true);
-      }
-      p.alive = false;
+  function killSnake(s, reasonText) {
+    if (!s.alive) return;
+    s.alive = false;
+    const sk = s.skin || SKINS[0];
+    for (let i = 0; i < s.segments.length; i += 2) {
+      S.orbs.push(makeOrb(s.segments[i].x, s.segments[i].y, 1, sk.stripe));
     }
-    isPaused = true;
-    document.getElementById('roomMsg').textContent = msg;
-    document.getElementById('menuOverlay').classList.remove('hidden');
+    if (s.id === PID) {
+      $('roomMsg').textContent = reasonText || 'Você foi eliminado.';
+      $('menuOverlay').classList.remove('hidden');
+    }
   }
 
-  function updateSnake(s, dt) {
+  function stepSnake(s, dt) {
     if (!s.alive) return;
     const head = s.segments[0];
     const turnRate = 2.4 + cfg.sens * 0.42;
 
-    if (s.isPlayer) {
-      let kx = 0, ky = 0;
-      if (keys.up) ky -= 1;
-      if (keys.down) ky += 1;
-      if (keys.left) kx -= 1;
-      if (keys.right) kx += 1;
-
-      if (joy.active && (Math.abs(joy.x) > 0.08 || Math.abs(joy.y) > 0.08)) {
-        s.targetAngle = Math.atan2(joy.y, joy.x);
-      } else if (kx !== 0 || ky !== 0) {
-        s.targetAngle = Math.atan2(ky, kx);
-      }
-
-      const oppBoost = cfg.oppositeBoost && oppositePointers.size > 0;
-      s.boosting = (keys.boost || oppBoost) && s.length > 10;
-    } else {
+    if (!s.isPlayer) {
       s.aiTimer -= dt;
       if (Math.hypot(head.x, head.y) > ARENA_RADIUS - 220) {
         s.targetAngle = Math.atan2(-head.y, -head.x);
       } else if (s.aiTimer <= 0) {
         s.aiTimer = 0.35 + Math.random() * 0.5;
         let near = null, best = 250;
-        for (let i = 0; i < orbs.length; i += 2) {
-          const d = Math.hypot(orbs[i].x - head.x, orbs[i].y - head.y);
-          if (d < best) { best = d; near = orbs[i]; }
+        for (let i = 0; i < S.orbs.length; i += 2) {
+          const d = Math.hypot(S.orbs[i].x - head.x, S.orbs[i].y - head.y);
+          if (d < best) { best = d; near = S.orbs[i]; }
         }
-        s.targetAngle = near ? Math.atan2(near.y - head.y, near.x - head.x) : normA(s.angle + (Math.random() - 0.5) * 1.4);
+        s.targetAngle = near ? Math.atan2(near.y - head.y, near.x - head.x) : normA(s.angle + rnd(-0.7, 0.7));
       }
       s.boosting = false;
     }
@@ -662,33 +978,34 @@ button { cursor: pointer; }
     const stepA = turnRate * dt;
     s.angle = Math.abs(diff) <= stepA ? s.targetAngle : normA(s.angle + Math.sign(diff) * stepA);
 
-    const speed = s.boosting ? 300 : 185;
+    const canBoost = Boolean(s.boosting) && s.length > 10;
+    const speed = canBoost ? 300 : 185;
     const nx = head.x + Math.cos(s.angle) * speed * dt;
     const ny = head.y + Math.sin(s.angle) * speed * dt;
 
-    // Boost solta para trás o que você comeu/ganhou
-    if (s.boosting) {
-      boostAcc += dt * 5.2;
-      if (boostAcc >= 1) {
-        const drop = Math.floor(boostAcc);
-        boostAcc -= drop;
+    if (canBoost) {
+      s.boostAcc = (s.boostAcc || 0) + dt * 5.2;
+      if (s.boostAcc >= 1) {
+        const drop = Math.floor(s.boostAcc);
+        s.boostAcc -= drop;
         s.length = Math.max(10, s.length - drop);
         const tail = s.segments[s.segments.length - 1];
+        const sk = s.skin || SKINS[0];
         if (tail) {
-          spawnOrb(
+          S.orbs.push(makeOrb(
             tail.x - Math.cos(s.angle) * 8,
             tail.y - Math.sin(s.angle) * 8,
             1,
-            s.skin.stripe,
-            s.isPlayer
-          );
+            sk.stripe
+          ));
         }
       }
+    } else {
+      s.boostAcc = 0;
     }
 
     if (Math.hypot(nx, ny) >= ARENA_RADIUS - 12) {
-      if (s.isPlayer) killPlayer('Você bateu na borda da arena.');
-      else s.alive = false;
+      killSnake(s, 'Você bateu na borda da arena.');
       return;
     }
 
@@ -713,104 +1030,537 @@ button { cursor: pointer; }
     while (s.segments.length > wantSegs && s.segments.length > 10) s.segments.pop();
   }
 
-  function getActiveSnakes() {
-    const now = performance.now();
-    const rem = [];
-    if (cfg.mode === 'multi') {
-      for (const [k, v] of net.remotes.entries()) {
-        if (now - v.seen > 4000) net.remotes.delete(k);
-        else if (v.alive && v.segments && v.segments.length) rem.push(v);
-      }
-    }
-    return [...snakes.filter(s => s.alive), ...rem];
-  }
+  function simulate(dt) {
+    if (!S.active) return;
+    S.time += dt;
+    const all = Object.values(S.snakes);
 
-  function checkCollisions() {
-    const all = getActiveSnakes();
-    for (const s of snakes) {
+    for (const s of all) stepSnake(s, dt);
+
+    for (const s of all) {
       if (!s.alive) continue;
       const h = s.segments[0];
-      for (let i = orbs.length - 1; i >= 0; i--) {
-        const o = orbs[i];
+      for (let i = S.orbs.length - 1; i >= 0; i--) {
+        const o = S.orbs[i];
         if (Math.hypot(h.x - o.x, h.y - o.y) < 16 + o.radius) {
           s.length += o.value;
-          orbs.splice(i, 1);
-          if (orbs.length < ORB_COUNT) spawnOrb(null, null, Math.random() < 0.12 ? 3 : 1);
-        }
-      }
-      for (const other of all) {
-        if (other.id === s.id) continue;
-        for (let i = 1; i < other.segments.length; i++) {
-          if (Math.hypot(h.x - other.segments[i].x, h.y - other.segments[i].y) < 12) {
-            if (s.isPlayer) {
-              killPlayer('Colidiu com ' + other.name + '.');
-              return;
-            } else {
-              s.alive = false;
-              for (let k = 0; k < s.segments.length; k += 2) {
-                spawnOrb(s.segments[k].x, s.segments[k].y, 1, s.skin.stripe, false);
-              }
-              break;
+          S.orbs.splice(i, 1);
+          if (S.orbs.length < ORB_COUNT) S.orbs.push(makeOrb(null, null, Math.random() < 0.12 ? 3 : 1));
+          if (s.id === PID) {
+            playMunchSoft();
+            const newLv = levelFromLength(s.length);
+            if (newLv > cfg.playerLevel) {
+              cfg.playerLevel = newLv;
+              try { localStorage.setItem('snakeio_level', String(cfg.playerLevel)); } catch (_) {}
+              renderSkinUI();
             }
           }
         }
       }
+      for (const other of all) {
+        if (!other.alive || other.id === s.id) continue;
+        for (let i = 1; i < other.segments.length; i++) {
+          if (Math.hypot(h.x - other.segments[i].x, h.y - other.segments[i].y) < 12) {
+            killSnake(s, 'Eliminado por ' + other.name + '.');
+            break;
+          }
+        }
+        if (!s.alive) break;
+      }
     }
 
-    const aliveBots = snakes.filter(s => !s.isPlayer && s.alive).length;
+    const aliveList = Object.values(S.snakes).filter(s => s.alive);
+    const aliveBots = aliveList.filter(s => !s.isPlayer).length;
     if (aliveBots < BOT_COUNT) {
-      const idx = snakes.length;
-      snakes.push(makeSnake({
+      const idx = Object.keys(S.snakes).length;
+      const sp = findSafeSpawn(aliveList);
+      const b = makeSnake({
         id: 'bot_' + idx + '_' + Math.floor(Math.random() * 999),
         name: BOT_NAMES[idx % BOT_NAMES.length],
         skin: SKINS[idx % SKINS.length],
         isPlayer: false,
-        len: 10 + Math.floor(Math.random() * 14)
-      }));
+        pos: sp,
+        len: 10 + Math.floor(Math.random() * 14),
+        existingList: aliveList
+      });
+      S.snakes[b.id] = b;
     }
   }
 
-  function syncNet() {
-    if (cfg.mode !== 'multi' || !net.ch || !net.room) return;
-    const p = getPlayer();
-    if (!p) return;
-    const now = performance.now();
-    if (now - net.lastSend < 55) return;
-    net.lastSend = now;
-    try {
-      net.ch.postMessage({
-        type: 'state',
-        sender: net.id,
-        name: p.name,
-        skin: p.skin,
-        angle: p.angle,
-        length: p.length,
-        segments: p.segments.slice(0, 45),
-        alive: p.alive
-      });
-    } catch (_) {}
+  /* ================= REDE P2P COM SALA SEMPRE ATIVA & AUTO-HOST ================= */
+  const net = {
+    mode: 'solo',
+    code: ALWAYS_ROOM_CODE,
+    epoch: 0,
+    peer: null,
+    conns: new Map(),
+    hostConn: null,
+    order: [PID],
+    last: 0,
+    busy: false,
+    gen: 0
+  };
+  const hostId = (c, e) => `snakeio-${c}-${e}`;
+  const amHost = () => net.mode === 'solo' || net.mode === 'host';
+  const setStatus = t => { $('netmsg').textContent = t || ''; };
+  const setErr = t => {
+    $('errBox').style.display = t ? 'block' : 'none';
+    $('errBox').textContent = t || '';
+  };
+
+  function updateLobbyUI() {
+    const isMulti = net.mode === 'host' || net.mode === 'client';
+    $('roomBadge').classList.toggle('on', isMulti);
+    $('plistBox').classList.toggle('on', isMulti);
+    if (isMulti) {
+      $('roomBadge').textContent = 'SALA: ' + net.code + (net.mode === 'host' ? ' (VOCÊ É O HOST)' : '');
+      const humans = Object.values(S.snakes).filter(s => s.isPlayer);
+      const hostPid = net.mode === 'host' ? PID : net.order[0];
+      $('plistBox').innerHTML = humans.map(p =>
+        `${p.id === hostPid ? '👑' : '👤'} ${esc(p.name)} ${p.id === PID ? '(você)' : ''}`
+      ).join('<br>');
+    }
   }
 
-  // Rosto expressivo da cobra (olhos, pupilas direcionadas, sobrancelhas/bochechas e boca)
-  function drawSnakeFace(head, angle, baseR, skin, boosting) {
+  function updateLeaderboard() {
+    const top = Object.values(S.snakes)
+      .filter(s => s.alive)
+      .sort((a, b) => b.length - a.length)
+      .slice(0, 5);
+    $('rankList').innerHTML = top.map((s, idx) =>
+      `<div class="rank-row ${s.id === PID ? 'me' : ''}"><span>#${idx + 1} ${esc(s.name)}</span><span>${Math.floor(s.length)}</span></div>`
+    ).join('');
+  }
+
+  function openPeer(id) {
+    return new Promise((ok, no) => {
+      if (!window.Peer) return no(new Error('PeerJS indisponível.'));
+      const p = id ? new Peer(id) : new Peer();
+      const to = setTimeout(() => { try { p.destroy(); } catch (_) {} no(new Error('Tempo esgotado.')); }, 6500);
+      p.on('open', () => { clearTimeout(to); ok(p); });
+      p.on('error', e => { clearTimeout(to); if (!p.open) { try { p.destroy(); } catch (_) {} no(e); } });
+      p.on('disconnected', () => { if (!p.destroyed) try { p.reconnect(); } catch (_) {} });
+    });
+  }
+
+  async function becomeHost(code, epoch) {
+    const peer = await openPeer(hostId(code, epoch));
+    if (net.peer) try { net.peer.destroy(); } catch (_) {}
+    Object.assign(net, { mode: 'host', code, epoch, peer, hostConn: null });
+    net.conns = new Map();
+    net.order = [PID];
+    peer.on('connection', c => {
+      c.on('data', m => onClientMsg(c, m));
+      c.on('close', () => dropClient(c));
+      c.on('error', () => dropClient(c));
+    });
+    updateLobbyUI();
+  }
+
+  function onClientMsg(c, m) {
+    if (net.mode !== 'host' || !m) return;
+    if (m.t === 'hi') {
+      c.pid = m.pid;
+      c.last = Date.now();
+      const old = net.conns.get(m.pid);
+      if (old && old !== c) try { old.close(); } catch (_) {}
+      net.conns.set(m.pid, c);
+      let s = S.snakes[m.pid];
+      const aliveList = Object.values(S.snakes).filter(x => x.alive);
+      if (!s) {
+        const idx = Object.values(S.snakes).filter(x => x.isPlayer).length;
+        s = makeSnake({
+          id: m.pid,
+          name: String(m.name || 'Jogador').slice(0, 14),
+          skin: getSkinById(m.skinId) || SKINS[idx % SKINS.length],
+          isPlayer: true,
+          len: 10,
+          existingList: aliveList
+        });
+        S.snakes[m.pid] = s;
+      } else {
+        const sp = findSafeSpawn(aliveList);
+        s.isPlayer = true;
+        s.alive = true;
+        s.length = 10;
+        s.segments = Array.from({ length: 10 }, (_, i) => ({
+          x: sp.x - Math.cos(s.angle) * i * 5.4,
+          y: sp.y - Math.sin(s.angle) * i * 5.4
+        }));
+        s.name = String(m.name || s.name).slice(0, 14);
+        if (m.skinId) s.skin = getSkinById(m.skinId);
+        s.tp = (s.tp || 0) + 1;
+      }
+      updateLobbyUI();
+      return;
+    }
+    c.last = Date.now();
+    const s = S.snakes[c.pid];
+    if (!s || !s.alive) return;
+    if (m.t === 'in' && m.tp === s.tp) {
+      if (typeof m.targetAngle === 'number' && Number.isFinite(m.targetAngle)) s.targetAngle = m.targetAngle;
+      s.boosting = Boolean(m.boosting);
+    } else if (m.t === 'bye') {
+      dropClient(c);
+    }
+  }
+
+  function dropClient(c) {
+    if (!c.pid || net.conns.get(c.pid) !== c) return;
+    net.conns.delete(c.pid);
+    try { c.close(); } catch (_) {}
+    const s = S.snakes[c.pid];
+    if (s) {
+      s.isPlayer = false;
+      s.boosting = false;
+      s.name = 'BOT ' + s.name.replace(/^BOT /i, '');
+    }
+    updateLobbyUI();
+  }
+
+  // Snapshot leve sem enviar arrays grandes redundantes
+  function broadcast() {
+    net.order = [PID, ...net.conns.keys()];
+    const compactSnakes = {};
+    for (const [k, s] of Object.entries(S.snakes)) {
+      if (!s.alive) continue;
+      compactSnakes[k] = {
+        id: s.id,
+        name: s.name,
+        skinId: s.skin ? s.skin.id : 'eye',
+        isPlayer: s.isPlayer,
+        alive: s.alive,
+        angle: s.angle,
+        targetAngle: s.targetAngle,
+        length: s.length,
+        boosting: s.boosting,
+        tp: s.tp,
+        segments: s.segments.map(seg => ({ x: Math.round(seg.x), y: Math.round(seg.y) }))
+      };
+    }
+    const compactOrbs = S.orbs.map(o => ({
+      x: Math.round(o.x),
+      y: Math.round(o.y),
+      r: o.radius,
+      c: o.color
+    }));
+    const payload = { t: 's', snakes: compactSnakes, orbs: compactOrbs, order: net.order };
+    for (const c of net.conns.values()) {
+      if (c.open) try { c.send(payload); } catch (_) {}
+    }
+  }
+
+  function connectTo(peer, code, epoch, ms) {
+    return new Promise((ok, no) => {
+      const c = peer.connect(hostId(code, epoch), { reliable: false });
+      const to = setTimeout(() => { try { c.close(); } catch (_) {} no(new Error('timeout')); }, ms);
+      c.on('open', () => { clearTimeout(to); ok(c); });
+      c.on('error', e => { clearTimeout(to); no(e); });
+    });
+  }
+
+  function useHost(c, epoch) {
+    net.hostConn = c;
+    net.epoch = epoch;
+    net.mode = 'client';
+    net.last = Date.now();
+    c.on('data', m => {
+      if (net.hostConn === c && m && m.t === 's') {
+        net.last = Date.now();
+        net.order = m.order || net.order;
+        const nextSnakes = {};
+        for (const [k, cs] of Object.entries(m.snakes || {})) {
+          nextSnakes[k] = {
+            id: cs.id,
+            name: cs.name,
+            skin: getSkinById(cs.skinId),
+            isPlayer: cs.isPlayer,
+            alive: cs.alive,
+            angle: cs.angle,
+            targetAngle: cs.targetAngle,
+            length: cs.length,
+            boosting: cs.boosting,
+            tp: cs.tp,
+            segments: cs.segments || []
+          };
+        }
+        S.snakes = nextSnakes;
+        S.orbs = (m.orbs || []).map(o => ({ x: o.x, y: o.y, radius: o.r, color: o.c, pulse: 0 }));
+        S.active = true;
+        updateLobbyUI();
+      } else if (net.hostConn === c && m && m.t === 'bye') {
+        migrate();
+      }
+    });
+    c.on('close', () => { if (net.hostConn === c) migrate(); });
+    c.send({ t: 'hi', pid: PID, name: myNick(), skinId: cfg.skinId });
+    updateLobbyUI();
+  }
+
+  async function enterAlwaysActiveRoom(code = ALWAYS_ROOM_CODE) {
+    setErr('');
+    net.gen++;
+    net.busy = false;
+    net.code = code;
+    if (!S.active) buildWorld();
+    setStatus('Entrando na sala ' + code + '...');
+    try {
+      const peer = await openPeer();
+      if (net.peer) try { net.peer.destroy(); } catch (_) {}
+      net.peer = peer;
+
+      // Procura hospedeiro ativo na sala
+      let found = null;
+      for (let e = 0; e < 8; e++) {
+        try {
+          const c = await connectTo(peer, code, e, 1600);
+          found = [e, c];
+          break;
+        } catch (_) {}
+      }
+
+      if (found) {
+        useHost(found[1], found[0]);
+        setStatus('Conectado à sala ' + code);
+        setTimeout(() => setStatus(''), 2000);
+      } else {
+        // Ninguém hospedando: você assume automaticamente como hospedeiro
+        await becomeHost(code, 0);
+        setStatus('Você assumiu o host da sala ' + code);
+        setTimeout(() => setStatus(''), 2200);
+      }
+    } catch (_) {
+      // Fallback sem travar o jogo
+      net.mode = 'solo';
+      setStatus('');
+      updateLobbyUI();
+    }
+  }
+
+  async function migrate() {
+    if (net.busy || net.mode !== 'client') return;
+    net.busy = true;
+    const gen = net.gen;
+    const oldHost = net.order[0];
+    const queue = net.order.filter(id => id !== oldHost);
+    const rank = Math.max(0, queue.indexOf(PID));
+    const epoch = net.epoch + 1;
+    const start = Date.now();
+    const hc = net.hostConn;
+    net.hostConn = null;
+    try { hc && hc.close(); } catch (_) {}
+
+    while (gen === net.gen && Date.now() - start < 20000) {
+      if (Date.now() - start >= rank * 1600) {
+        try {
+          await becomeHost(net.code, epoch);
+          if (gen !== net.gen) { net.peer.destroy(); return; }
+          if (S.snakes[oldHost]) {
+            S.snakes[oldHost].isPlayer = false;
+            S.snakes[oldHost].boosting = false;
+          }
+          net.busy = false;
+          setStatus('Você virou o hospedeiro!');
+          setTimeout(() => setStatus(''), 2000);
+          return;
+        } catch (_) {}
+      }
+      try {
+        if (net.peer.destroyed) net.peer = await openPeer();
+        const c = await connectTo(net.peer, net.code, epoch, 1400);
+        if (gen !== net.gen) { c.close(); return; }
+        useHost(c, epoch);
+        net.busy = false;
+        return;
+      } catch (_) {
+        await new Promise(r => setTimeout(r, 250));
+      }
+    }
+    net.busy = false;
+    if (gen === net.gen) net.mode = 'solo';
+  }
+
+  /* ================= CONTROLES (Joystick + Boost no lado oposto) ================= */
+  const joy = { pid: null, x: 0, y: 0, active: false };
+  const oppositePointers = new Set();
+  const keys = { up: false, down: false, left: false, right: false, boost: false };
+
+  function applyJoyLayout() {
+    joyZone.style.width = cfg.joySize + 'px';
+    joyZone.style.height = cfg.joySize + 'px';
+    if (cfg.joyLeft) {
+      joyZone.style.left = '20px';
+      joyZone.style.right = 'auto';
+    } else {
+      joyZone.style.right = '20px';
+      joyZone.style.left = 'auto';
+    }
+  }
+
+  function updateJoy(cx, cy) {
+    const r = joyZone.getBoundingClientRect();
+    const ox = r.left + r.width / 2;
+    const oy = r.top + r.height / 2;
+    const maxR = r.width * 0.34;
+    let dx = cx - ox, dy = cy - oy;
+    const d = Math.hypot(dx, dy);
+    if (d > maxR) { dx = (dx / d) * maxR; dy = (dy / d) * maxR; }
+    joyKnob.style.transform = `translate(calc(-50% + ${dx.toFixed(1)}px), calc(-50% + ${dy.toFixed(1)}px))`;
+    joy.x = dx / maxR;
+    joy.y = dy / maxR;
+  }
+
+  joyZone.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    initAudioPool();
+    if (joy.pid !== null) return;
+    joy.pid = e.pointerId;
+    joy.active = true;
+    joyZone.setPointerCapture(e.pointerId);
+    updateJoy(e.clientX, e.clientY);
+  });
+  joyZone.addEventListener('pointermove', e => {
+    if (e.pointerId !== joy.pid) return;
+    e.preventDefault();
+    updateJoy(e.clientX, e.clientY);
+  });
+  function stopJoy(e) {
+    if (e.pointerId !== joy.pid) return;
+    joy.pid = null;
+    joy.active = false;
+    joy.x = 0;
+    joy.y = 0;
+    joyKnob.style.transform = 'translate(-50%, -50%)';
+  }
+  joyZone.addEventListener('pointerup', stopJoy);
+  joyZone.addEventListener('pointercancel', stopJoy);
+
+  canvas.addEventListener('pointerdown', e => {
+    initAudioPool();
+    if (!cfg.oppositeBoost || !$('menuOverlay').classList.contains('hidden')) return;
+    if (e.pointerId === joy.pid) return;
+    const opposite = cfg.joyLeft ? (e.clientX > viewW * 0.5) : (e.clientX < viewW * 0.5);
+    if (opposite) {
+      oppositePointers.add(e.pointerId);
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+  });
+  function releaseOpposite(e) { oppositePointers.delete(e.pointerId); }
+  canvas.addEventListener('pointerup', releaseOpposite);
+  canvas.addEventListener('pointercancel', releaseOpposite);
+
+  window.addEventListener('keydown', e => {
+    if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+    const k = e.key.toLowerCase();
+    if (k === 'w' || e.key === 'ArrowUp') keys.up = true;
+    if (k === 's' || e.key === 'ArrowDown') keys.down = true;
+    if (k === 'a' || e.key === 'ArrowLeft') keys.left = true;
+    if (k === 'd' || e.key === 'ArrowRight') keys.right = true;
+    if (e.code === 'Space') { e.preventDefault(); keys.boost = true; }
+  });
+  window.addEventListener('keyup', e => {
+    const k = e.key.toLowerCase();
+    if (k === 'w' || e.key === 'ArrowUp') keys.up = false;
+    if (k === 's' || e.key === 'ArrowDown') keys.down = false;
+    if (k === 'a' || e.key === 'ArrowLeft') keys.left = false;
+    if (k === 'd' || e.key === 'ArrowRight') keys.right = false;
+    if (e.code === 'Space') keys.boost = false;
+  });
+
+  function pushLocalInput() {
+    const me = S.snakes[PID];
+    if (!me || !me.alive) return;
+    let kx = 0, ky = 0;
+    if (keys.up) ky -= 1;
+    if (keys.down) ky += 1;
+    if (keys.left) kx -= 1;
+    if (keys.right) kx += 1;
+
+    let targetAngle = me.targetAngle;
+    if (joy.active && (Math.abs(joy.x) > 0.08 || Math.abs(joy.y) > 0.08)) {
+      targetAngle = Math.atan2(joy.y, joy.x);
+    } else if (kx !== 0 || ky !== 0) {
+      targetAngle = Math.atan2(ky, kx);
+    }
+
+    const oppBoost = cfg.oppositeBoost && oppositePointers.size > 0;
+    const boosting = (keys.boost || oppBoost) && me.length > 10;
+
+    if (amHost()) {
+      me.targetAngle = targetAngle;
+      me.boosting = boosting;
+    } else if (net.hostConn && net.hostConn.open) {
+      net.hostConn.send({ t: 'in', tp: me.tp, targetAngle, boosting });
+    }
+  }
+
+  /* ================= RENDER: SKIN DE OLHO, ROSTO & BOOST ================= */
+  function segColor(sk, idx) {
+    if (sk.pattern === 'eyes') return idx % 2 === 0 ? sk.main : sk.dark;
+    if (sk.pattern === 'core') return idx % 2 === 0 ? sk.main : sk.dark;
+    if (sk.pattern === 'ring') return idx % 3 === 0 ? sk.stripe : (idx % 2 === 0 ? sk.main : sk.dark);
+    if (sk.pattern === 'dragon') return idx % 2 === 0 ? sk.main : sk.stripe;
+    return (idx % 4 === 0) ? sk.stripe : (idx % 2 === 0 ? sk.main : sk.dark);
+  }
+
+  function drawBodyEyeball(seg, r, sk, idx, nowSec) {
+    if (sk.pattern !== 'eyes' || idx === 0 || idx % 3 !== 0) return;
+    const er = Math.max(3.2, r * 0.46);
+    const lookX = Math.cos(nowSec * 2.2 + idx) * (er * 0.25);
+    const lookY = Math.sin(nowSec * 2.2 + idx) * (er * 0.25);
+
+    ctx.beginPath();
+    ctx.arc(seg.x, seg.y, er, 0, Math.PI * 2);
+    ctx.fillStyle = '#f4f5f7';
+    ctx.fill();
+    ctx.lineWidth = 1.3;
+    ctx.strokeStyle = '#121314';
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(seg.x + lookX, seg.y + lookY, er * 0.52, 0, Math.PI * 2);
+    ctx.fillStyle = sk.stripe;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(seg.x + lookX, seg.y + lookY, er * 0.25, 0, Math.PI * 2);
+    ctx.fillStyle = '#121314';
+    ctx.fill();
+  }
+
+  function drawSnakeFace(head, angle, baseR, sk, boosting) {
     ctx.save();
     ctx.translate(head.x, head.y);
     ctx.rotate(angle);
+
+    if (sk.pattern === 'dragon' || sk.pattern === 'ring') {
+      ctx.fillStyle = sk.stripe;
+      ctx.strokeStyle = '#121314';
+      ctx.lineWidth = 1.4;
+      for (const s of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(baseR * 0.1, s * baseR * 0.55);
+        ctx.lineTo(-baseR * 0.45, s * baseR * 0.95);
+        ctx.lineTo(-baseR * 0.2, s * baseR * 0.4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
 
     const eyeFwd = baseR * 0.34;
     const eyeSide = baseR * 0.48;
     const eyeR = Math.max(3.6, baseR * 0.28);
 
-    // Bochechas leves ao dar boost
     if (boosting) {
-      ctx.fillStyle = 'rgba(255, 110, 110, 0.55)';
+      ctx.fillStyle = 'rgba(255, 110, 110, 0.52)';
       ctx.beginPath();
       ctx.arc(eyeFwd * 0.5, -eyeSide * 1.15, eyeR * 0.65, 0, Math.PI * 2);
       ctx.arc(eyeFwd * 0.5, eyeSide * 1.15, eyeR * 0.65, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Olhos
     for (const side of [-1, 1]) {
       const ey = side * eyeSide;
       ctx.beginPath();
@@ -821,23 +1571,20 @@ button { cursor: pointer; }
       ctx.strokeStyle = '#121314';
       ctx.stroke();
 
-      // Pupila
       ctx.beginPath();
       ctx.arc(eyeFwd + eyeR * 0.32, ey, eyeR * 0.48, 0, Math.PI * 2);
-      ctx.fillStyle = '#121314';
+      ctx.fillStyle = sk.pattern === 'eyes' ? sk.stripe : '#121314';
       ctx.fill();
 
-      // Brilho no olho
       ctx.beginPath();
       ctx.arc(eyeFwd + eyeR * 0.45, ey - eyeR * 0.2, eyeR * 0.18, 0, Math.PI * 2);
       ctx.fillStyle = '#ffffff';
       ctx.fill();
 
-      // Sobrancelha expressiva
       ctx.strokeStyle = '#121314';
       ctx.lineWidth = 1.6;
       ctx.beginPath();
-      if (skin.face === 'fierce') {
+      if (sk.face === 'fierce') {
         ctx.moveTo(eyeFwd - eyeR * 0.6, ey - side * eyeR * 1.15);
         ctx.lineTo(eyeFwd + eyeR * 0.7, ey - side * eyeR * 0.75);
       } else {
@@ -846,7 +1593,6 @@ button { cursor: pointer; }
       ctx.stroke();
     }
 
-    // Boca / sorriso ou língua
     ctx.strokeStyle = '#121314';
     ctx.lineWidth = 1.6;
     ctx.beginPath();
@@ -862,8 +1608,27 @@ button { cursor: pointer; }
     ctx.restore();
   }
 
-  // Mapa original (arena escura #17181a / #1f2124 com borda e orbes)
-  function drawArena(camX, camY) {
+  function drawBoostOutline(s, baseR, sk, nowSec) {
+    const wave = 0.5 + 0.5 * Math.sin(nowSec * 12);
+    const pulseSpread = 2.2 + wave * 3.2;
+    const glowColor = sk.glow || '#9cf07c';
+
+    ctx.save();
+    ctx.globalAlpha = 0.24 + wave * 0.28;
+    ctx.strokeStyle = glowColor;
+    ctx.lineWidth = pulseSpread;
+
+    for (let i = s.segments.length - 1; i >= 0; i -= 2) {
+      const seg = s.segments[i];
+      const r = baseR * (i === s.segments.length - 1 ? 0.72 : 1) + 2.5 + wave * 1.8;
+      ctx.beginPath();
+      ctx.arc(seg.x, seg.y, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawArena(camX, camY, nowSec) {
     ctx.fillStyle = '#17181a';
     ctx.fillRect(0, 0, viewW, viewH);
 
@@ -893,8 +1658,8 @@ button { cursor: pointer; }
     ctx.strokeStyle = '#c93838';
     ctx.stroke();
 
-    for (const o of orbs) {
-      o.pulse += 0.06;
+    for (const o of S.orbs) {
+      o.pulse = (o.pulse || 0) + 0.06;
       ctx.beginPath();
       ctx.arc(o.x, o.y, o.radius + Math.sin(o.pulse) * 0.9, 0, Math.PI * 2);
       ctx.fillStyle = o.color;
@@ -904,28 +1669,47 @@ button { cursor: pointer; }
       ctx.stroke();
     }
 
-    const activeSnakes = getActiveSnakes().sort((a, b) => (a.id === 'player' ? 1 : 0) - (b.id === 'player' ? 1 : 0));
-    for (const s of activeSnakes) {
+    const list = Object.values(S.snakes)
+      .filter(s => s.alive && s.segments && s.segments.length)
+      .sort((a, b) => (a.id === PID ? 1 : 0) - (b.id === PID ? 1 : 0));
+
+    for (const s of list) {
+      const sk = s.skin || SKINS[0];
       const baseR = Math.min(18, 10 + Math.floor(s.length / 22));
+      const isBoosting = Boolean(s.boosting) && s.length > 10;
+
+      if (isBoosting) {
+        drawBoostOutline(s, baseR, sk, nowSec);
+      }
+
       for (let i = s.segments.length - 1; i >= 0; i--) {
         const seg = s.segments[i];
+        const r = baseR * (i === s.segments.length - 1 ? 0.72 : 1);
         ctx.beginPath();
-        ctx.arc(seg.x, seg.y, baseR * (i === s.segments.length - 1 ? 0.72 : 1), 0, Math.PI * 2);
-        ctx.fillStyle = (i % 4 === 0) ? s.skin.stripe : (i % 2 === 0 ? s.skin.main : s.skin.dark);
+        ctx.arc(seg.x, seg.y, r, 0, Math.PI * 2);
+        ctx.fillStyle = segColor(sk, i);
         ctx.fill();
         ctx.lineWidth = 2;
         ctx.strokeStyle = '#121314';
         ctx.stroke();
+
+        if ((sk.pattern === 'core' || sk.pattern === 'ring') && i % 2 === 0 && i > 0) {
+          ctx.beginPath();
+          ctx.arc(seg.x, seg.y, r * 0.42, 0, Math.PI * 2);
+          ctx.fillStyle = sk.stripe;
+          ctx.fill();
+        }
+        drawBodyEyeball(seg, r, sk, i, nowSec);
       }
 
       const head = s.segments[0];
       if (head) {
-        drawSnakeFace(head, s.angle, baseR, s.skin, Boolean(s.boosting));
+        drawSnakeFace(head, s.angle || 0, baseR, sk, isBoosting);
         ctx.font = '700 11px "Roboto Mono", monospace';
         ctx.textAlign = 'center';
         ctx.fillStyle = '#121314';
         ctx.fillText(s.name, head.x + 1, head.y - baseR - 7);
-        ctx.fillStyle = s.id === 'player' ? '#9cf07c' : '#f1f2f4';
+        ctx.fillStyle = s.id === PID ? '#9cf07c' : '#f1f2f4';
         ctx.fillText(s.name, head.x, head.y - baseR - 8);
       }
     }
@@ -933,96 +1717,82 @@ button { cursor: pointer; }
     ctx.restore();
   }
 
-  // Joystick + Boost no lado oposto ao joystick
-  function applyJoyLayout() {
-    joyZone.style.width = cfg.joySize + 'px';
-    joyZone.style.height = cfg.joySize + 'px';
-    if (cfg.joyLeft) {
-      joyZone.style.left = '20px';
-      joyZone.style.right = 'auto';
-    } else {
-      joyZone.style.right = '20px';
-      joyZone.style.left = 'auto';
+  function drawSkinPreview() {
+    const sk = getSkinById(cfg.skinId);
+    previewCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+    previewCtx.fillStyle = '#282a2c';
+    previewCtx.fillRect(0, 0, previewCanvas.width, previewCanvas.height);
+
+    const cy = previewCanvas.height * 0.54;
+    const baseR = 11;
+    for (let i = 5; i >= 0; i--) {
+      const px = 22 + i * 11;
+      const py = cy + Math.sin(i * 0.9) * 3.5;
+      const r = baseR * (i === 5 ? 0.72 : 1);
+      previewCtx.beginPath();
+      previewCtx.arc(px, py, r, 0, Math.PI * 2);
+      previewCtx.fillStyle = segColor(sk, i);
+      previewCtx.fill();
+      previewCtx.lineWidth = 1.6;
+      previewCtx.strokeStyle = '#121314';
+      previewCtx.stroke();
+      if (sk.pattern === 'eyes' && (i === 2 || i === 4)) {
+        previewCtx.beginPath();
+        previewCtx.arc(px, py, r * 0.45, 0, Math.PI * 2);
+        previewCtx.fillStyle = '#f4f5f7';
+        previewCtx.fill();
+        previewCtx.beginPath();
+        previewCtx.arc(px, py, r * 0.22, 0, Math.PI * 2);
+        previewCtx.fillStyle = sk.stripe;
+        previewCtx.fill();
+      }
     }
+    drawSnakeFace({ x: 22, y: cy }, 0, baseR, sk, false);
   }
 
-  function updateJoy(cx, cy) {
-    const r = joyZone.getBoundingClientRect();
-    const ox = r.left + r.width / 2;
-    const oy = r.top + r.height / 2;
-    const maxR = r.width * 0.34;
-    let dx = cx - ox, dy = cy - oy;
-    const d = Math.hypot(dx, dy);
-    if (d > maxR) { dx = (dx / d) * maxR; dy = (dy / d) * maxR; }
-    joyKnob.style.transform = `translate(calc(-50% + ${dx.toFixed(1)}px), calc(-50% + ${dy.toFixed(1)}px))`;
-    joy.x = dx / maxR;
-    joy.y = dy / maxR;
-  }
+  function renderSkinUI() {
+    $('menuLevelBadge').textContent = 'LEVEL ' + cfg.playerLevel;
+    $('hudLevel').textContent = String(cfg.playerLevel);
 
-  joyZone.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (joy.pid !== null) return;
-    joy.pid = e.pointerId;
-    joy.active = true;
-    joyZone.setPointerCapture(e.pointerId);
-    updateJoy(e.clientX, e.clientY);
-  });
-  joyZone.addEventListener('pointermove', (e) => {
-    if (e.pointerId !== joy.pid) return;
-    e.preventDefault();
-    updateJoy(e.clientX, e.clientY);
-  });
-  function stopJoy(e) {
-    if (e.pointerId !== joy.pid) return;
-    joy.pid = null;
-    joy.active = false;
-    joy.x = 0;
-    joy.y = 0;
-    joyKnob.style.transform = 'translate(-50%, -50%)';
-  }
-  joyZone.addEventListener('pointerup', stopJoy);
-  joyZone.addEventListener('pointercancel', stopJoy);
+    const activeSkin = getSkinById(cfg.skinId);
+    const unlocked = cfg.playerLevel >= activeSkin.reqLevel;
+    $('skinSelectedName').textContent = activeSkin.name;
+    $('skinSelectedReq').textContent = unlocked
+      ? `Liberada no Level ${activeSkin.reqLevel}`
+      : `Desbloqueia no Level ${activeSkin.reqLevel}`;
 
-  canvas.addEventListener('pointerdown', (e) => {
-    if (!cfg.oppositeBoost || isPaused) return;
-    if (e.pointerId === joy.pid) return;
-    const opposite = cfg.joyLeft ? (e.clientX > viewW * 0.5) : (e.clientX < viewW * 0.5);
-    if (opposite) {
-      oppositePointers.add(e.pointerId);
-      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
-    }
-  });
-  function releaseOpposite(e) { oppositePointers.delete(e.pointerId); }
-  canvas.addEventListener('pointerup', releaseOpposite);
-  canvas.addEventListener('pointercancel', releaseOpposite);
+    $('skinGrid').innerHTML = SKINS.map(sk => {
+      const isUnlocked = cfg.playerLevel >= sk.reqLevel;
+      const isActive = sk.id === cfg.skinId;
+      return `
+        <button class="skin-btn ${isActive ? 'active' : ''} ${!isUnlocked ? 'locked' : ''}" type="button" data-skin="${sk.id}">
+          <span class="skin-left">
+            <span class="skin-dot" style="background:${sk.main};"></span>
+            <span>${esc(sk.name)}</span>
+          </span>
+          <span class="skin-lvl">${isUnlocked ? 'LV.' + sk.reqLevel : '🔒 LV.' + sk.reqLevel}</span>
+        </button>
+      `;
+    }).join('');
 
-  window.addEventListener('keydown', (e) => {
-    if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
-    const k = e.key.toLowerCase();
-    if (k === 'w' || e.key === 'ArrowUp') keys.up = true;
-    if (k === 's' || e.key === 'ArrowDown') keys.down = true;
-    if (k === 'a' || e.key === 'ArrowLeft') keys.left = true;
-    if (k === 'd' || e.key === 'ArrowRight') keys.right = true;
-    if (e.code === 'Space') { e.preventDefault(); keys.boost = true; }
-  });
-  window.addEventListener('keyup', (e) => {
-    const k = e.key.toLowerCase();
-    if (k === 'w' || e.key === 'ArrowUp') keys.up = false;
-    if (k === 's' || e.key === 'ArrowDown') keys.down = false;
-    if (k === 'a' || e.key === 'ArrowLeft') keys.left = false;
-    if (k === 'd' || e.key === 'ArrowRight') keys.right = false;
-    if (e.code === 'Space') keys.boost = false;
-  });
-
-  // UI do template
-  document.querySelectorAll('.chip-btn[data-tab]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.chip-btn[data-tab]').forEach(b => b.classList.toggle('active', b === btn));
-      document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === btn.dataset.tab));
+    $('skinGrid').querySelectorAll('.skin-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const sk = getSkinById(btn.dataset.skin);
+        if (cfg.playerLevel < sk.reqLevel) {
+          setErr(`Alcance o Level ${sk.reqLevel} para liberar ${sk.name}.`);
+          return;
+        }
+        setErr('');
+        cfg.skinId = sk.id;
+        if (S.snakes[PID]) S.snakes[PID].skin = sk;
+        renderSkinUI();
+      });
     });
-  });
 
+    drawSkinPreview();
+  }
+
+  /* ================= UI & CONFIGURAÇÕES ================= */
   function setupSlider(el, onChange) {
     const min = Number(el.dataset.min), max = Number(el.dataset.max);
     let val = Number(el.dataset.val);
@@ -1048,14 +1818,14 @@ button { cursor: pointer; }
     }
 
     let drag = false;
-    el.addEventListener('pointerdown', (e) => { e.stopPropagation(); drag = true; el.setPointerCapture(e.pointerId); fromX(e.clientX); });
-    el.addEventListener('pointermove', (e) => { if (drag) fromX(e.clientX); });
+    el.addEventListener('pointerdown', e => { e.stopPropagation(); drag = true; el.setPointerCapture(e.pointerId); fromX(e.clientX); });
+    el.addEventListener('pointermove', e => { if (drag) fromX(e.clientX); });
     el.addEventListener('pointerup', () => { drag = false; });
     setV(val);
   }
 
   function setupCheck(id, init, onToggle) {
-    const el = document.getElementById(id);
+    const el = $(id);
     const box = el.querySelector('.sq-box');
     let on = init;
     function paint() {
@@ -1063,86 +1833,179 @@ button { cursor: pointer; }
       box.textContent = on ? '✓' : '';
       onToggle(on);
     }
-    el.addEventListener('click', (e) => { e.preventDefault(); on = !on; paint(); });
+    el.addEventListener('click', e => { e.preventDefault(); on = !on; paint(); });
     paint();
   }
 
-  setupSlider(document.getElementById('sensSlider'), (v) => {
-    cfg.sens = v;
-    document.getElementById('sensVal').textContent = String(v);
-  });
-  setupSlider(document.getElementById('joySlider'), (v) => {
-    cfg.joySize = v;
-    document.getElementById('joyVal').textContent = v + 'px';
-    applyJoyLayout();
-  });
+  setupSlider($('sensSlider'), v => { cfg.sens = v; $('sensVal').textContent = String(v); });
+  setupSlider($('joySlider'), v => { cfg.joySize = v; $('joyVal').textContent = v + 'px'; applyJoyLayout(); });
+  setupCheck('chkOppositeBoost', true, v => { cfg.oppositeBoost = v; });
+  setupCheck('chkJoyLeft', true, v => { cfg.joyLeft = v; applyJoyLayout(); });
+  setupCheck('chkSound', true, v => { cfg.sound = v; });
 
-  setupCheck('chkOppositeBoost', true, (v) => { cfg.oppositeBoost = v; });
-  setupCheck('chkJoyLeft', true, (v) => { cfg.joyLeft = v; applyJoyLayout(); });
+  $('btnOpenSettings').addEventListener('click', () => { $('settingsModal').classList.add('on'); });
+  $('btnCloseSettings').addEventListener('click', () => { $('settingsModal').classList.remove('on'); });
+  $('btnSaveSettings').addEventListener('click', () => { $('settingsModal').classList.remove('on'); });
 
-  document.getElementById('btnCreateRoom').addEventListener('click', () => {
-    const code = 'S-' + Math.random().toString(36).substring(2, 6).toUpperCase();
-    document.getElementById('roomInput').value = code;
-    cfg.mode = 'multi';
-    connectRoom(code);
-  });
-
-  document.getElementById('btnJoinRoom').addEventListener('click', () => {
-    const code = document.getElementById('roomInput').value.trim();
-    if (!code) return;
-    cfg.mode = 'multi';
-    connectRoom(code);
-  });
-
-  function launchMode(m) {
-    cfg.mode = m;
-    cfg.nick = (document.getElementById('nickInput').value || 'MisterCat0ff').trim().slice(0, 14) || 'MisterCat0ff';
-    buildArena();
-    isPaused = false;
-    document.getElementById('menuOverlay').classList.add('hidden');
+  function startSolo() {
+    initAudioPool();
+    setErr('');
+    if (net.mode === 'host') {
+      for (const c of net.conns.values()) try { c.send({ t: 'bye' }); } catch (_) {}
+      net.conns.clear();
+    }
+    if (net.mode === 'client' && net.hostConn) {
+      try { net.hostConn.send({ t: 'bye' }); net.hostConn.close(); } catch (_) {}
+      net.hostConn = null;
+    }
+    net.mode = 'solo';
+    updateLobbyUI();
+    buildWorld();
+    $('roomMsg').textContent = 'Modo atual: Partida com Bot';
+    $('menuOverlay').classList.add('hidden');
   }
 
-  document.getElementById('btnPlayBot').addEventListener('click', () => launchMode('bot'));
-  document.getElementById('btnPlayMultiBot').addEventListener('click', () => {
-    const code = document.getElementById('roomInput').value.trim() || ('S-' + Math.random().toString(36).substring(2, 6).toUpperCase());
-    document.getElementById('roomInput').value = code;
-    connectRoom(code);
-    launchMode('multi');
-  });
-  document.getElementById('btnStartNow').addEventListener('click', () => launchMode(cfg.mode));
-  document.getElementById('btnQuickRestart').addEventListener('click', () => launchMode(cfg.mode));
-  document.getElementById('btnOpenMenu').addEventListener('click', () => {
-    isPaused = true;
-    document.getElementById('menuOverlay').classList.remove('hidden');
-  });
-  document.getElementById('btnCloseMenu').addEventListener('click', () => {
-    document.getElementById('menuOverlay').classList.add('hidden');
-    isPaused = false;
+  $('btnPlayBot').addEventListener('click', startSolo);
+
+  $('btnAlwaysRoom').addEventListener('click', async () => {
+    initAudioPool();
+    $('roomInput').value = ALWAYS_ROOM_CODE;
+    $('menuOverlay').classList.add('hidden');
+    await enterAlwaysActiveRoom(ALWAYS_ROOM_CODE);
   });
 
-  let last = performance.now();
-  function loop(now) {
-    const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
-    last = now;
+  $('btnCreateRoom').addEventListener('click', async () => {
+    initAudioPool();
+    setErr('');
+    const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const code = Array.from({ length: 5 }, () => ABC[Math.random() * ABC.length | 0]).join('');
+    $('roomInput').value = code;
+    buildWorld();
+    await enterAlwaysActiveRoom(code);
+    $('menuOverlay').classList.add('hidden');
+  });
 
-    if (!isPaused) {
-      for (const s of snakes) updateSnake(s, dt);
-      checkCollisions();
-      syncNet();
+  $('btnJoinRoom').addEventListener('click', async () => {
+    initAudioPool();
+    const code = (($('roomInput').value || ALWAYS_ROOM_CODE).trim().toUpperCase()) || ALWAYS_ROOM_CODE;
+    $('menuOverlay').classList.add('hidden');
+    await enterAlwaysActiveRoom(code);
+  });
+
+  $('btnPlayMultiBot').addEventListener('click', async () => {
+    initAudioPool();
+    const code = (($('roomInput').value || ALWAYS_ROOM_CODE).trim().toUpperCase()) || ALWAYS_ROOM_CODE;
+    $('menuOverlay').classList.add('hidden');
+    await enterAlwaysActiveRoom(code);
+  });
+
+  $('btnStartNow').addEventListener('click', () => {
+    initAudioPool();
+    if (!S.active) startSolo();
+    else {
+      if (amHost() && (!S.snakes[PID] || !S.snakes[PID].alive)) buildWorld();
+      $('menuOverlay').classList.add('hidden');
+    }
+  });
+
+  $('btnQuickRestart').addEventListener('click', () => {
+    initAudioPool();
+    if (amHost()) {
+      buildWorld();
+    } else if (net.hostConn && net.hostConn.open) {
+      net.hostConn.send({ t: 'hi', pid: PID, name: myNick(), skinId: cfg.skinId });
+    }
+    $('menuOverlay').classList.add('hidden');
+  });
+
+  $('btnOpenMenu').addEventListener('click', () => {
+    renderSkinUI();
+    updateLobbyUI();
+    $('menuOverlay').classList.remove('hidden');
+  });
+
+  $('btnCloseMenu').addEventListener('click', () => {
+    $('menuOverlay').classList.add('hidden');
+  });
+
+  /* ================= LOOP PRINCIPAL SEM TRAVAMENTOS ================= */
+  let lastTick = performance.now(), simAcc = 0, netAcc = 0, rankAcc = 0;
+
+  function tick() {
+    const now = performance.now();
+    const raw = (now - lastTick) / 1000;
+    lastTick = now;
+    const dt = Math.min(raw, 0.12);
+
+    if (amHost()) {
+      simAcc += dt;
+      while (simAcc >= 1 / 30) {
+        simulate(1 / 30);
+        simAcc -= 1 / 30;
+      }
+      if (net.mode === 'host') {
+        for (const c of [...net.conns.values()]) {
+          if (Date.now() - c.last > 9000) dropClient(c);
+        }
+        netAcc += dt;
+        if (netAcc >= 1 / 20) {
+          netAcc = 0;
+          broadcast();
+        }
+      }
+    } else {
+      if (net.hostConn && Date.now() - net.last > 4500) migrate();
+      netAcc += dt;
+      if (netAcc >= 1 / 20) {
+        netAcc = 0;
+        pushLocalInput();
+      }
     }
 
-    const p = getPlayer();
-    const camX = p ? p.segments[0].x : 0;
-    const camY = p ? p.segments[0].y : 0;
+    rankAcc += dt;
+    if (rankAcc >= 0.25) {
+      rankAcc = 0;
+      updateLeaderboard();
+    }
+  }
 
-    document.getElementById('hudSize').textContent = String(p ? Math.floor(p.length) : 10);
-    drawArena(camX, camY);
-    requestAnimationFrame(loop);
+  setInterval(tick, 33);
+
+  addEventListener('pagehide', () => {
+    if (net.mode === 'host') for (const c of net.conns.values()) try { c.send({ t: 'bye' }); } catch (_) {}
+    if (net.mode === 'client' && net.hostConn) try { net.hostConn.send({ t: 'bye' }); } catch (_) {}
+    if (net.peer) try { net.peer.destroy(); } catch (_) {}
+  });
+
+  function renderFrame(nowMs) {
+    requestAnimationFrame(renderFrame);
+    const nowSec = (nowMs || performance.now()) / 1000;
+    const menuOpen = !$('menuOverlay').classList.contains('hidden');
+    $('hudTop').classList.toggle('on', S.active && !menuOpen);
+    joyZone.classList.toggle('on', S.active && !menuOpen);
+
+    if (S.active) {
+      pushLocalInput();
+      if (amHost() && S.snakes[PID]) {
+        S.snakes[PID].name = myNick();
+        S.snakes[PID].skin = getSkinById(cfg.skinId);
+      }
+    }
+
+    const me = S.snakes[PID];
+    const camX = (me && me.alive && me.segments && me.segments[0]) ? me.segments[0].x : 0;
+    const camY = (me && me.alive && me.segments && me.segments[0]) ? me.segments[0].y : 0;
+
+    $('hudSize').textContent = String((me && me.alive) ? Math.floor(me.length) : 10);
+    $('hudLevel').textContent = String(cfg.playerLevel);
+    drawArena(camX, camY, nowSec);
   }
 
   applyJoyLayout();
-  buildArena();
-  requestAnimationFrame(loop);
+  renderSkinUI();
+  buildWorld();
+  updateLeaderboard();
+  requestAnimationFrame(renderFrame);
 })();
 </script>
 </body>
