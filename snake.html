@@ -312,7 +312,7 @@ label.ck input{width:20px;height:20px;accent-color:#8CE02C}
 
 <div id="codeOv" class="ov hidden"><div class="card">
   <h2 style="margin:0">🔑 Resgatar Código</h2>
-  <p class="sm" style="margin:4px 0 0">Formato <b>00-00-00</b></p>
+  <p class="sm" style="margin:4px 0 0">Digite o código no formato <b>00-00-00</b></p>
   <div class="row" style="margin-top:10px">
     <input id="codeInput" maxlength="20" placeholder="00-00-00" autocomplete="off" style="text-transform:uppercase;text-align:center;letter-spacing:2px;font-weight:700">
   </div>
@@ -325,7 +325,7 @@ label.ck input{width:20px;height:20px;accent-color:#8CE02C}
 <div id="adminOv" class="ov hidden"><div class="card" style="max-width:490px;border-color:#FBBF24">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
     <h2 style="margin:0">👑 Painel Admin</h2>
-    <span class="admin-pill">3G-V8-K5 ATIVO</span>
+    <span class="admin-pill">ADMIN ATIVO</span>
   </div>
 
   <div class="card" style="margin-top:10px;padding:10px;background:rgba(255,255,255,.06)">
@@ -580,6 +580,7 @@ const FIREBASE_URL='';
 const HUB_ID='snakearena-hub-mc-v1';
 const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]};
 const PEER_SRC=['https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'];
+const MUNCH_SOUND_URL='https://cdn.discordapp.com/attachments/1462160007893356677/1579916743516885162/munch-sound-effect.mp3?ex=6b1b8de1&is=6b1a3c61&hm=aaaf8515f0b86d5e6c2b50ffe6734c28279f9821413c9feb37f28b18c9d7a5c6&';
 const STEP=1/60, TAU=Math.PI*2;
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -634,9 +635,38 @@ function applyCtrlCfg(){
 }
 
 /* =====================================================================
-   SOM CARTOON
+   SOM CARTOON + SOM DE COMER (MUNCH)
    ===================================================================== */
 let soundOn=lsGet('snk_sound',true)!==false,audioCtx=null;
+let munchAudio=null,lastMunchAt=0;
+function initMunchAudio(){
+  if(munchAudio)return;
+  try{
+    munchAudio=new Audio(MUNCH_SOUND_URL);
+    munchAudio.preload='auto';
+    munchAudio.volume=0.72;
+  }catch(e){}
+}
+initMunchAudio();
+
+function playMunch(){
+  if(!soundOn)return;
+  const now=performance.now();
+  if(now-lastMunchAt<95)return;
+  lastMunchAt=now;
+  initMunchAudio();
+  if(munchAudio){
+    try{
+      const snd=munchAudio.cloneNode(true);
+      snd.volume=0.72;
+      snd.playbackRate=0.95+Math.random()*0.12;
+      snd.play().catch(()=>{});
+      return;
+    }catch(e){}
+  }
+  playPop(620);
+}
+
 function playPop(pitch=520){
   if(!soundOn)return;
   try{
@@ -665,7 +695,7 @@ $('btnMenuSound').addEventListener('click',()=>{
 document.addEventListener('pointerdown',e=>{if(e.target&&e.target.closest&&e.target.closest('.game-btn'))playPop(500);});
 
 /* =====================================================================
-   MOEDAS, CAIXAS (BOX = 400), UNLOCKS, RARIDADES E ADMIN (3G-V8-K5)
+   MOEDAS, CAIXAS (BOX = 400), UNLOCKS, RARIDADES E ADMIN
    ===================================================================== */
 const ADMIN_CODE='3G-V8-K5';
 const BOX_PRICE=400;
@@ -779,7 +809,7 @@ function unlockAllItems(){
 }
 
 /* =====================================================================
-   CÓDIGOS (00-00-00) + ADMIN (3G-V8-K5)
+   CÓDIGOS (00-00-00) + ADMIN
    ===================================================================== */
 function format000000(raw){
   const clean=String(raw||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
@@ -803,7 +833,7 @@ function applyCode000000(raw){
     buildSkins();
     renderAdminRewardOptions();
     renderAdminCodes();
-    toast('👑 Acesso ADMIN ativado (3G-V8-K5)!');
+    toast('👑 Acesso ADMIN ativado!');
     return;
   }
   const entry=customCodes[code];
@@ -1465,15 +1495,17 @@ function stepSnake(s,dt){
     const dx=f.x-s.x,dy=f.y-s.y;
     if(dx*dx+dy*dy<er2){
       s.score+=f.v;
+      const isLocalSnake=(G.local&&s===G.local.snake);
+      if(isLocalSnake)playMunch();
       if(f.kind==='inf'){
         s.infBoost=7.0;const P=s.owner;
         if(P&&P.conn&&P.conn.open)P.conn.send({t:'ev',m:'⚡ Boost infinito por 7s!'});
-        else if(G.local&&s===G.local.snake)toast('⚡ Boost infinito por 7s!');
+        else if(isLocalSnake)toast('⚡ Boost infinito por 7s!');
       }else if(f.kind==='coin'){
         const cv=f.coinVal||15;
         const P=s.owner;
         if(P&&P.conn&&P.conn.open)P.conn.send({t:'coin',v:cv});
-        else if(G.local&&s===G.local.snake){addCoins(cv);playPop(760);toast('🪙 +'+cv+' moedas!');}
+        else if(isLocalSnake){addCoins(cv);toast('🪙 +'+cv+' moedas!');}
       }
       delFood(f);
     }
@@ -2237,7 +2269,7 @@ $('btnAdmCreateCode').addEventListener('click',()=>{
   saveEconomy();renderAdminCodes();toast('🎟️ Código '+code+' criado!');
 });
 function openAdminPanel(){
-  if(!isAdmin)return toast('Digite 3G-V8-K5 para virar Admin');
+  if(!isAdmin)return toast('Código de admin inválido ou não ativado');
   renderAdminRewardOptions();renderAdminCodes();refreshSpectateList();$('adminOv').classList.remove('hidden');
 }
 $('btnMenuAdmin').addEventListener('click',openAdminPanel);
@@ -2284,8 +2316,8 @@ $('btnAdmSolo').addEventListener('click',()=>{$('adminOv').classList.add('hidden
 $('btnBuyBox').addEventListener('click',buyBox);
 $('btnOpenBox').addEventListener('click',openBoxAnimated);
 
-$('btnMenuCode').addEventListener('click',()=>{$('codeInput').value='';$('codeOv').classList.remove('hidden');setTimeout(()=>$('codeInput').focus(),40);});
-$('btnHudCode').addEventListener('click',()=>{$('codeInput').value='';$('codeOv').classList.remove('hidden');setTimeout(()=>$('codeInput').focus(),40);});
+$('btnMenuCode').addEventListener('click',()=>{initMunchAudio();$('codeInput').value='';$('codeOv').classList.remove('hidden');setTimeout(()=>$('codeInput').focus(),40);});
+$('btnHudCode').addEventListener('click',()=>{initMunchAudio();$('codeInput').value='';$('codeOv').classList.remove('hidden');setTimeout(()=>$('codeInput').focus(),40);});
 $('btnCodeClose').addEventListener('click',()=>{$('codeOv').classList.add('hidden');});
 $('btnCodeApply').addEventListener('click',()=>{applyCode000000($('codeInput').value);$('codeOv').classList.add('hidden');});
 $('codeInput').addEventListener('input',e=>{e.target.value=format000000(e.target.value);});
@@ -2317,14 +2349,15 @@ document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',
 $('nick').value=lsGet('snk_nick','')||'';
 $('nick').addEventListener('change',()=>{lsSet('snk_nick',getNick());syncEconomyUI();renderRank();});
 $('nick').addEventListener('input',()=>syncEconomyUI());
-$('btnSolo').addEventListener('click',()=>{lsSet('snk_nick',getNick());startHost({R:3000,max:1,bots:24,name:'Solo',solo:true});});
+$('btnSolo').addEventListener('click',()=>{initMunchAudio();lsSet('snk_nick',getNick());startHost({R:3000,max:1,bots:24,name:'Solo',solo:true});});
 $('btnCreateCancel').addEventListener('click',()=>$('createBox').classList.add('hidden'));
 $('btnCreateGo').addEventListener('click',()=>{
   if(!window.Peer||!lobbyOk)return toast('Sem conexão com o multiplayer');
+  initMunchAudio();
   lsSet('snk_nick',getNick());$('createBox').classList.add('hidden');
   startHost({R:+$('rMap').value,max:+$('rMax').value,bots:+$('rBots').value,name:cleanRoomName($('rName').value),priv:$('rPriv').checked,solo:false});
 });
-$('btnJoin').addEventListener('click',()=>{lsSet('snk_nick',getNick());joinRoom($('joinCode').value);});
+$('btnJoin').addEventListener('click',()=>{initMunchAudio();lsSet('snk_nick',getNick());joinRoom($('joinCode').value);});
 $('btnRefresh').addEventListener('click',()=>{refreshRooms();toast('Atualizando...');});
 $('btnRankRefresh').addEventListener('click',fetchRank);
 $('btnLeave').addEventListener('click',()=>leaveGame());
