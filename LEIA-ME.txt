@@ -1,6 +1,0 @@
-Estrutura:
-textures/blocks/oak_planks.png
-textures/items/stone_shovel.png
-textures/entity/zombie.png e pig.png
-Coloque a pasta textures ao lado do index.html (hospedado).
-Ou use Opcoes > Texturas > Pasta/Arquivos.
