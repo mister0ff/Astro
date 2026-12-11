@@ -160,7 +160,7 @@
       }
     ],
     "textures": {
-      "all": "textures/blocks/leaves_oak"
+      "all": "textures/blocks/oak_leaves"
     }
   },
   {
