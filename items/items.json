@@ -291,5 +291,14 @@
     "texture": "textures/items/dye_powder_white",
     "damage": 0,
     "category": "Items"
+  },
+  {
+    "id": "rotten_flesh",
+    "name": "Carne Podre",
+    "stack": 64,
+    "damage": 0,
+    "category": "Food",
+    "texture": "textures/items/rotten_flesh.png",
+    "food": 2
   }
 ]
