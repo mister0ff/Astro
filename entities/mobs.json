@@ -28,11 +28,11 @@
   {
     "id": "zombie",
     "name": "Zumbi",
-    "health": 20,
+    "health": 50,
     "hostile": true,
     "speed": 2.7,
     "height": 1.8,
-    "damage": 3,
+    "damage": 1,
     "model": "humanoid",
     "texture": "textures/entity/zombie",
     "spawn": "night",
