@@ -173,7 +173,7 @@
     "tool": "axe",
     "fuel": 15,
     "textures": {
-      "all": "textures/blocks/planks_oak"
+      "all": "textures/blocks/oak_planks"
     }
   },
   {
@@ -241,7 +241,7 @@
     "fuel": 15,
     "textures": {
       "up": "textures/blocks/crafting_table_top",
-      "down": "textures/blocks/planks_oak",
+      "down": "textures/blocks/oak_planks",
       "front": "textures/blocks/crafting_table_front",
       "sides": "textures/blocks/crafting_table_side"
     }
@@ -268,7 +268,7 @@
     "stack": 64,
     "tool": "axe",
     "textures": {
-      "all": "textures/blocks/planks_oak"
+      "all": "textures/blocks/oak_planks"
     }
   },
   {
@@ -280,7 +280,7 @@
     "stack": 64,
     "tool": "axe",
     "textures": {
-      "all": "textures/blocks/planks_oak"
+      "all": "textures/blocks/oak_planks"
     }
   },
   {
@@ -292,7 +292,7 @@
     "stack": 64,
     "tool": "axe",
     "textures": {
-      "all": "textures/blocks/planks_oak"
+      "all": "textures/blocks/oak_planks"
     }
   },
   {
@@ -316,7 +316,7 @@
     "stack": 64,
     "tool": "axe",
     "textures": {
-      "all": "textures/blocks/planks_oak"
+      "all": "textures/blocks/oak_planks"
     }
   },
   {
