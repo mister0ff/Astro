@@ -12,7 +12,7 @@
     "spawn": "any",
     "spawn_weight": 4,
     "spawn_on": [
-      "grass"
+      "grass",
     ],
     "burns_in_sun": false,
     "drops": [
@@ -37,7 +37,7 @@
     "spawn": "night",
     "spawn_weight": 10,
     "spawn_on": [
-      "grass"
+      "grass",
     ],
     "burns_in_sun": true,
     "follow_range": 18,
@@ -84,7 +84,7 @@
     "hostile": true,
     "burns_in_sun": false,
     "spawn_on": [
-      "sand"
+      "sand",
     ],
     "drops": [
       {
