@@ -336,7 +336,7 @@
   {
     "id": "short_grass",
     "name": "Grama alta",
-    "durability": 0.05,
+    "durability": 0.01,
     "model": "Plants",
     "category": "Nature",
     "stack": 64,
@@ -354,7 +354,7 @@
   {
     "id": "poppy",
     "name": "Flor vermelha",
-    "durability": 0.05,
+    "durability": 0.01,
     "model": "Plants",
     "category": "Nature",
     "stack": 64,
@@ -365,7 +365,7 @@
   {
     "id": "dandelion",
     "name": "Flor amarela",
-    "durability": 0.05,
+    "durability": 0.01,
     "model": "Plants",
     "category": "Nature",
     "stack": 64,
@@ -376,7 +376,7 @@
   {
     "id": "allium",
     "name": "Alium",
-    "durability": 0.05,
+    "durability": 0.01,
     "model": "Plants",
     "category": "Nature",
     "stack": 64,
