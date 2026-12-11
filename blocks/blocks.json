@@ -1,0 +1,508 @@
+[
+  {
+    "id": "grass",
+    "name": "Grama",
+    "durability": 0.6,
+    "model": "Block",
+    "category": "Nature",
+    "stack": 64,
+    "tool": "shovel",
+    "sound": "grass",
+    "drop": "dirt",
+    "textures": {
+      "up": "textures/blocks/grass_top",
+      "down": "textures/blocks/dirt",
+      "sides": "textures/blocks/grass_side_carried"
+    }
+  },
+  {
+    "id": "dirt",
+    "name": "Terra",
+    "durability": 0.5,
+    "model": "Block",
+    "category": "Nature",
+    "stack": 64,
+    "tool": "shovel",
+    "sound": "dirt",
+    "textures": {
+      "all": "textures/blocks/dirt"
+    }
+  },
+  {
+    "id": "stone",
+    "name": "Pedra",
+    "durability": 1.5,
+    "model": "Block",
+    "category": "Nature",
+    "stack": 64,
+    "tool": "pickaxe",
+    "requires_tool": true,
+    "drop": "cobblestone",
+    "textures": {
+      "all": "textures/blocks/stone"
+    }
+  },
+  {
+    "id": "cobblestone",
+    "name": "Pedregulho",
+    "durability": 2,
+    "model": "Block",
+    "category": "Construction",
+    "stack": 64,
+    "tool": "pickaxe",
+    "requires_tool": true,
+    "smelts_to": "stone",
+    "textures": {
+      "all": "textures/blocks/cobblestone"
+    }
+  },
+  {
+    "id": "coal_ore",
+    "name": "Minério de carvão",
+    "durability": 3,
+    "model": "Block",
+    "category": "Nature",
+    "stack": 64,
+    "tool": "pickaxe",
+    "requires_tool": true,
+    "drop": "coal",
+    "xp": 2,
+    "fuel": 80,
+    "textures": {
+      "all": "textures/blocks/coal_ore"
+    }
+  },
+  {
+    "id": "bedrock",
+    "name": "Rocha-mãe",
+    "durability": -1,
+    "model": "Block",
+    "category": "Nature",
+    "stack": 64,
+    "textures": {
+      "all": "textures/blocks/bedrock"
+    }
+  },
+  {
+    "id": "sand",
+    "name": "Areia",
+    "durability": 0.5,
+    "model": "Block",
+    "category": "Nature",
+    "stack": 64,
+    "tool": "shovel",
+    "sound": "sand",
+    "smelts_to": "glass",
+    "textures": {
+      "all": "textures/blocks/sand"
+    }
+  },
+  {
+    "id": "snow",
+    "name": "Neve",
+    "durability": 0.2,
+    "model": "Block",
+    "category": "Nature",
+    "stack": 64,
+    "tool": "shovel",
+    "sound": "snow",
+    "textures": {
+      "all": "textures/blocks/snow"
+    }
+  },
+  {
+    "id": "oak_log",
+    "name": "Tronco",
+    "durability": 2,
+    "model": "Block",
+    "category": "Nature",
+    "stack": 64,
+    "tool": "axe",
+    "fuel": 15,
+    "smelts_to": "coal",
+    "textures": {
+      "up": "textures/blocks/log_oak_top",
+      "down": "textures/blocks/log_oak_top",
+      "sides": "textures/blocks/log_oak"
+    }
+  },
+  {
+    "id": "stripped_oak_log",
+    "name": "Tronco descascado",
+    "durability": 2,
+    "model": "Block",
+    "category": "Nature",
+    "stack": 64,
+    "tool": "axe",
+    "fuel": 15,
+    "textures": {
+      "up": "textures/blocks/stripped_oak_log_top",
+      "down": "textures/blocks/stripped_oak_log_top",
+      "sides": "textures/blocks/stripped_oak_log"
+    }
+  },
+  {
+    "id": "oak_leaves",
+    "name": "Folhas",
+    "durability": 0.2,
+    "model": "Leaves",
+    "category": "Nature",
+    "stack": 64,
+    "tool": "hoe",
+    "drop": [
+      {
+        "item": "apple",
+        "chance": 0.06
+      },
+      {
+        "item": "stick",
+        "chance": 0.14
+      }
+    ],
+    "textures": {
+      "all": "textures/blocks/leaves_oak"
+    }
+  },
+  {
+    "id": "oak_planks",
+    "name": "Tábuas",
+    "durability": 2,
+    "model": "Block",
+    "category": "Construction",
+    "stack": 64,
+    "tool": "axe",
+    "fuel": 15,
+    "textures": {
+      "all": "textures/blocks/planks_oak"
+    }
+  },
+  {
+    "id": "glass",
+    "name": "Vidro",
+    "durability": 0.3,
+    "model": "Glass",
+    "category": "Construction",
+    "stack": 64,
+    "sound": "glass",
+    "drop": "none",
+    "textures": {
+      "all": "textures/blocks/glass"
+    }
+  },
+  {
+    "id": "water",
+    "name": "Água",
+    "durability": 0,
+    "model": "Liquid",
+    "category": "Nature",
+    "stack": 64,
+    "textures": {
+      "all": "textures/blocks/water_still"
+    }
+  },
+  {
+    "id": "torch",
+    "name": "Tocha",
+    "durability": 0.05,
+    "model": "Torch",
+    "category": "Construction",
+    "stack": 64,
+    "sound": "wood",
+    "light": 14,
+    "textures": {
+      "all": "textures/blocks/torch_on"
+    }
+  },
+  {
+    "id": "furnace",
+    "name": "Fornalha",
+    "durability": 3.5,
+    "model": "Furnace",
+    "category": "Construction",
+    "stack": 64,
+    "tool": "pickaxe",
+    "requires_tool": true,
+    "textures": {
+      "front": "textures/blocks/furnace_front_off",
+      "front_on": "textures/blocks/furnace_front_on",
+      "sides": "textures/blocks/furnace_side",
+      "up": "textures/blocks/furnace_top",
+      "down": "textures/blocks/furnace_top"
+    }
+  },
+  {
+    "id": "crafting_table",
+    "name": "Mesa de trabalho",
+    "durability": 2.5,
+    "model": "Table",
+    "category": "Construction",
+    "stack": 64,
+    "tool": "axe",
+    "fuel": 15,
+    "textures": {
+      "up": "textures/blocks/crafting_table_top",
+      "down": "textures/blocks/planks_oak",
+      "front": "textures/blocks/crafting_table_front",
+      "sides": "textures/blocks/crafting_table_side"
+    }
+  },
+  {
+    "id": "chest",
+    "name": "Baú",
+    "durability": 2.5,
+    "model": "Chest",
+    "category": "Construction",
+    "stack": 64,
+    "tool": "axe",
+    "textures": {
+      "front": "textures/blocks/chest_front",
+      "sides": "textures/blocks/chest_side"
+    }
+  },
+  {
+    "id": "oak_fence",
+    "name": "Cerca de carvalho",
+    "durability": 2,
+    "model": "Fence",
+    "category": "Construction",
+    "stack": 64,
+    "tool": "axe",
+    "textures": {
+      "all": "textures/blocks/planks_oak"
+    }
+  },
+  {
+    "id": "oak_slab",
+    "name": "Laje de carvalho",
+    "durability": 2,
+    "model": "Slab",
+    "category": "Construction",
+    "stack": 64,
+    "tool": "axe",
+    "textures": {
+      "all": "textures/blocks/planks_oak"
+    }
+  },
+  {
+    "id": "oak_stairs",
+    "name": "Escada de carvalho",
+    "durability": 2,
+    "model": "Stairs",
+    "category": "Construction",
+    "stack": 64,
+    "tool": "axe",
+    "textures": {
+      "all": "textures/blocks/planks_oak"
+    }
+  },
+  {
+    "id": "oak_trapdoor",
+    "name": "Alçapão de carvalho",
+    "durability": 3,
+    "model": "Trapdoor",
+    "category": "Construction",
+    "stack": 64,
+    "tool": "axe",
+    "textures": {
+      "all": "textures/blocks/trapdoor"
+    }
+  },
+  {
+    "id": "oak_button",
+    "name": "Botão de carvalho",
+    "durability": 0.5,
+    "model": "Button",
+    "category": "Construction",
+    "stack": 64,
+    "tool": "axe",
+    "textures": {
+      "all": "textures/blocks/planks_oak"
+    }
+  },
+  {
+    "id": "oak_door",
+    "name": "Porta de carvalho",
+    "durability": 3,
+    "model": "Door",
+    "category": "Construction",
+    "stack": 64,
+    "tool": "axe",
+    "icon": "textures/items/door_wood",
+    "textures": {
+      "lower": "textures/blocks/door_wood_lower",
+      "upper": "textures/blocks/door_wood_upper"
+    }
+  },
+  {
+    "id": "short_grass",
+    "name": "Grama alta",
+    "durability": 0.05,
+    "model": "Plants",
+    "category": "Nature",
+    "stack": 64,
+    "drop": [
+      {
+        "item": "wheat_seeds",
+        "chance": 0.25
+      }
+    ],
+    "tint": "#79c05a",
+    "textures": {
+      "all": "textures/blocks/tallgrass"
+    }
+  },
+  {
+    "id": "poppy",
+    "name": "Flor vermelha",
+    "durability": 0.05,
+    "model": "Plants",
+    "category": "Nature",
+    "stack": 64,
+    "textures": {
+      "all": "textures/blocks/flower_rose"
+    }
+  },
+  {
+    "id": "dandelion",
+    "name": "Flor amarela",
+    "durability": 0.05,
+    "model": "Plants",
+    "category": "Nature",
+    "stack": 64,
+    "textures": {
+      "all": "textures/blocks/flower_dandelion"
+    }
+  },
+  {
+    "id": "allium",
+    "name": "Alium",
+    "durability": 0.05,
+    "model": "Plants",
+    "category": "Nature",
+    "stack": 64,
+    "textures": {
+      "all": "textures/blocks/flower_allium"
+    }
+  },
+  {
+    "id": "blue_orchid",
+    "name": "Orquídea-azul",
+    "durability": 0.05,
+    "model": "Plants",
+    "category": "Nature",
+    "stack": 64,
+    "textures": {
+      "all": "textures/blocks/flower_blue_orchid"
+    }
+  },
+  {
+    "id": "cornflower",
+    "name": "Centáurea",
+    "durability": 0.05,
+    "model": "Plants",
+    "category": "Nature",
+    "stack": 64,
+    "textures": {
+      "all": "textures/blocks/flower_cornflower"
+    }
+  },
+  {
+    "id": "azure_bluet",
+    "name": "Houstonia",
+    "durability": 0.05,
+    "model": "Plants",
+    "category": "Nature",
+    "stack": 64,
+    "textures": {
+      "all": "textures/blocks/flower_houstonia"
+    }
+  },
+  {
+    "id": "lily_of_the_valley",
+    "name": "Lírio-do-vale",
+    "durability": 0.05,
+    "model": "Plants",
+    "category": "Nature",
+    "stack": 64,
+    "textures": {
+      "all": "textures/blocks/flower_lily_of_the_valley"
+    }
+  },
+  {
+    "id": "oxeye_daisy",
+    "name": "Margarida",
+    "durability": 0.05,
+    "model": "Plants",
+    "category": "Nature",
+    "stack": 64,
+    "textures": {
+      "all": "textures/blocks/flower_oxeye_daisy"
+    }
+  },
+  {
+    "id": "peony",
+    "name": "Peônia",
+    "durability": 0.05,
+    "model": "Plants",
+    "category": "Nature",
+    "stack": 64,
+    "textures": {
+      "all": "textures/blocks/flower_paeonia"
+    }
+  },
+  {
+    "id": "blue_rose",
+    "name": "Rosa azul",
+    "durability": 0.05,
+    "model": "Plants",
+    "category": "Nature",
+    "stack": 64,
+    "textures": {
+      "all": "textures/blocks/flower_rose_blue"
+    }
+  },
+  {
+    "id": "orange_tulip",
+    "name": "Tulipa laranja",
+    "durability": 0.05,
+    "model": "Plants",
+    "category": "Nature",
+    "stack": 64,
+    "textures": {
+      "all": "textures/blocks/flower_tulip_orange"
+    }
+  },
+  {
+    "id": "pink_tulip",
+    "name": "Tulipa rosa",
+    "durability": 0.05,
+    "model": "Plants",
+    "category": "Nature",
+    "stack": 64,
+    "textures": {
+      "all": "textures/blocks/flower_tulip_pink"
+    }
+  },
+  {
+    "id": "red_tulip",
+    "name": "Tulipa vermelha",
+    "durability": 0.05,
+    "model": "Plants",
+    "category": "Nature",
+    "stack": 64,
+    "textures": {
+      "all": "textures/blocks/flower_tulip_red"
+    }
+  },
+  {
+    "id": "white_tulip",
+    "name": "Tulipa branca",
+    "durability": 0.05,
+    "model": "Plants",
+    "category": "Nature",
+    "stack": 64,
+    "textures": {
+      "all": "textures/blocks/flower_tulip_white"
+    }
+  }
+]
