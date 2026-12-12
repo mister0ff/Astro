@@ -152,8 +152,8 @@
   "falling": true,
   "starter": true,
   "sounds": {
-   "place": "sounds/blocks/sand_place.ogg",
-   "break": "sounds/blocks/sand_break.ogg",
+   "place": "sounds/blocks/sand.ogg",
+   "break": "sounds/blocks/sand.ogg",
    "step": "sounds/blocks/sand_step.ogg",
    "hit": "sounds/blocks/sand_hit.ogg"
   },
