@@ -19,8 +19,8 @@
   },
   "starter": true,
   "sounds": {
-   "place": "sounds/blocks/grass_place.ogg",
-   "break": "sounds/blocks/grass_break.ogg",
+   "place": "sounds/blocks/grass.ogg",
+   "break": "sounds/blocks/grass.ogg",
    "step": "sounds/blocks/grass_step.ogg",
    "hit": "sounds/blocks/grass_hit.ogg"
   },
